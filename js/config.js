@@ -65,13 +65,20 @@ export const CONFIG = {
     { hora: '10:00 PM', actividad: 'Pista abierta', icono: 'disco' },
   ],
 
-  // Mesa de regalos. Cuando tengas el enlace, pégalo en "enlace".
-  // Si "enlace" está vacío y "pendiente" es true, se muestra "Disponible próximamente".
-  regalos: [
-    { nombre: 'Liverpool', detalle: 'Mesa de regalos', enlace: '', pendiente: true, icono: 'bolsa' },
-    { nombre: 'Amazon', detalle: 'Lista de regalos en línea', enlace: '', pendiente: true, icono: 'regalo' },
-    { nombre: 'Sobre', detalle: 'Tendremos un buzón especial el día del evento', enlace: '', pendiente: false, icono: 'sobre' },
-  ],
+  // Perrito con copa de vino que se asoma al bajar por la invitación.
+  // Pon mostrar en false para quitarlo.
+  perrito: {
+    mostrar: true,
+    frase: '¡Salud!',
+  },
+
+  // Regalos. El botón de Amazon aparece solo cuando pegues el enlace de
+  // la lista en "enlace"; mientras esté vacío se muestra únicamente el mensaje.
+  regalos: {
+    titulo: 'Regalos',
+    mensaje: 'Tu presencia es nuestro mejor regalo. Si además quieres traernos un presente, lo recibiremos con mucho cariño y agradecimiento.',
+    amazon: { texto: 'Ver lista de Amazon', enlace: '' },
+  },
 
   // Fecha límite para confirmar (formato 'AAAA-MM-DD'). Déjala en null
   // si no quieres mostrar ni aplicar una fecha límite.

@@ -84,10 +84,16 @@
         <ol class="timeline" id="lista-itinerario"></ol>
       </section>
 
+      <div class="perrito" id="perrito" hidden>
+        <div class="perrito__ventana" id="arte-perrito" aria-hidden="true"></div>
+        <p class="perrito__frase" data-bind="perrito.frase">¡Salud!</p>
+      </div>
+
       <section class="gifts" id="regalos" aria-labelledby="t-regalos">
-        <h2 id="t-regalos" class="script-title">Mesa de regalos</h2>
-        <p class="gifts__intro">Tu presencia es nuestro mejor regalo. Si además quieres tener un detalle con nosotros, aquí tienes algunas opciones.</p>
-        <ul class="gifts__list" id="lista-regalos"></ul>
+        <div class="gifts__art" id="arte-regalo" aria-hidden="true"></div>
+        <h2 id="t-regalos" class="script-title" data-bind="regalos.titulo">Regalos</h2>
+        <p class="gifts__intro" data-bind="regalos.mensaje"></p>
+        <a class="btn btn--soft gifts__link" id="enlace-amazon" target="_blank" rel="noopener" hidden></a>
       </section>
 
       <section class="rsvp" id="confirmar" aria-labelledby="t-confirmar" tabindex="-1">

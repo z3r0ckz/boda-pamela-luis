@@ -4,7 +4,7 @@
 import { CONFIG } from './config.js';
 import { getInvitation, submitRsvp, isDemo } from './data.js';
 import { icon } from './icons.js';
-import { ARTE, noviosCorazon, marcoOndulado, ramita, dibujar, observarDibujos, celebrar, corazonPath } from './ilustraciones.js';
+import { ARTE, noviosCorazon, marcoOndulado, ramita, dibujar, observarDibujos, asomar, celebrar, corazonPath } from './ilustraciones.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -77,12 +77,21 @@ function renderStatic() {
     $('#itinerario').remove();
   }
 
-  $('#lista-regalos').innerHTML = CONFIG.regalos.map((g) => {
-    const accion = g.enlace
-      ? `<a class="gift__link" href="${esc(g.enlace)}" target="_blank" rel="noopener">Ver mesa de regalos</a>`
-      : g.pendiente ? '<span class="gift__pending">Disponible próximamente</span>' : '';
-    return `<li class="gift"><span class="gift__art">${(ARTE[g.icono] || ARTE.regalo)()}</span><div><p class="gift__name">${esc(g.nombre)}</p><p class="gift__detail">${esc(g.detalle)}</p>${accion}</div></li>`;
-  }).join('');
+  if (CONFIG.perrito?.mostrar) {
+    const perrito = $('#perrito');
+    $('#arte-perrito').innerHTML = ARTE.perrito();
+    perrito.hidden = false;
+    asomar(perrito);
+  }
+
+  $('#arte-regalo').innerHTML = ARTE.regalo();
+  const { amazon } = CONFIG.regalos;
+  if (amazon?.enlace) {
+    const enlace = $('#enlace-amazon');
+    enlace.href = amazon.enlace;
+    enlace.textContent = amazon.texto;
+    enlace.hidden = false;
+  }
 
   observarDibujos();
 }
