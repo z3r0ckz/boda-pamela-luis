@@ -277,6 +277,7 @@ section { padding: clamp(3.5rem, 2.75rem + 3vw, 5rem) 1.5rem; text-align: center
   background: var(--blanco); border-radius: var(--r-pill);
   font-size: 1.05rem;
 }
+.rsvp__detalle { color: var(--tinta-suave); }
 .rsvp__tickets strong { color: var(--acento); }
 .rsvp__tickets .icon { color: var(--trazo); }
 
@@ -307,6 +308,7 @@ section { padding: clamp(3.5rem, 2.75rem + 3vw, 5rem) 1.5rem; text-align: center
 .choice label:active::before { transform: scale(.94); }
 .choice input:focus-visible + label { outline: 2px solid var(--acento); outline-offset: 2px; }
 
+.counts { display: grid; gap: 1.6rem; }
 .count { display: grid; justify-items: center; gap: .5rem; text-align: center; transition: opacity 240ms ease, transform 240ms var(--ease-out); }
 @starting-style { .count { opacity: 0; transform: translateY(-6px); } }
 .stepper { display: flex; align-items: center; gap: 1.1rem; }

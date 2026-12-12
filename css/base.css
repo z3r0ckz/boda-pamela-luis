@@ -23,6 +23,8 @@
   --linea-fuerte: #C3CBB0;
   --blanco: #FFFFFF;
   --error: #A3261C;
+  --nino: #2F6DB0;           /* azul: boletos y lugares de niño en el panel (5.3:1) */
+  --nino-claro: #A9C8EA;     /* niño que aún no responde */
 
   /* Tipografía */
   --f-script: 'Ms Madi', 'Segoe Script', cursive;

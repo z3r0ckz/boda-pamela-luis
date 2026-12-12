@@ -111,6 +111,10 @@ body.admin {
 .legend span { color: var(--tinta); font-weight: 500; font-variant-numeric: tabular-nums; }
 .dot { width: .7rem; height: .7rem; border-radius: 50%; display: inline-block; }
 .dot--si { background: var(--acento); }
+/* Boletos y lugares de niño: siempre con texto, la bolita azul solo ayuda a ubicarlos */
+.nino::before { content: ''; display: inline-block; width: .6rem; height: .6rem; margin-right: .3rem; border-radius: 50%; background: var(--nino); }
+.dot--nino { background: var(--nino); }
+.dot--nino-pend { background: var(--nino-claro); }
 .dot--no { background: #BFC4B2; }
 .dot--pend { background: var(--salvia-clara); box-shadow: inset 0 0 0 1px var(--linea-fuerte); }
 
@@ -224,7 +228,7 @@ button.badge-sub { color: var(--acento); padding: .15rem 0; }
 .dlg__izq { margin-right: auto; color: var(--error); }
 .dlg__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin-top: .25rem; }
 
-.code-cols { display: flex; gap: .4rem; }
+.code-cols { display: flex; flex-wrap: wrap; gap: .4rem; }
 .code-cols code { background: var(--niebla); border-radius: 6px; padding: .15rem .5rem; font-size: .88rem; }
 .linklike { font: inherit; background: none; border: 0; padding: 0; color: var(--acento); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
 .dropzone {
@@ -281,6 +285,8 @@ button.badge-sub { color: var(--acento); padding: .15rem 0; }
 .mesa__puntos i { width: .8rem; height: .8rem; border-radius: 50%; background: var(--salvia-clara); box-shadow: inset 0 0 0 1px var(--linea-fuerte); }
 .mesa__puntos .is-si { background: var(--acento); box-shadow: none; }
 .mesa__puntos .is-pend { background: var(--salvia); box-shadow: none; }
+.mesa__puntos .is-nino { background: var(--nino); box-shadow: none; }
+.mesa__puntos .is-nino-pend { background: var(--nino-claro); box-shadow: none; }
 .mesa__cupo { margin: 0; font-size: .88rem; color: var(--tinta-suave); }
 .mesa__gente button { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; padding: .4rem .5rem; margin-inline: -.5rem; width: calc(100% + 1rem); }
 .mesa__gente small { display: block; font-size: .8rem; color: var(--tinta-suave); }

@@ -2,7 +2,7 @@
 //  Panel de control de invitados
 // =====================================================================
 import { CONFIG } from './config.js';
-import { admin, isDemo, invitationUrl, resetDemo, slugify, fechaPasada, fechaTexto } from './data.js';
+import { admin, isDemo, invitationUrl, resetDemo, slugify, fechaPasada, fechaTexto, detalleNinos } from './data.js';
 import { icon } from './icons.js';
 import { ARTE } from './ilustraciones.js';
 import { iniciarMesas, renderMesas, mesasTxt, filasMesas } from './mesas.js';
@@ -12,7 +12,7 @@ const XLSX_CDN = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const boletosTxt = (n) => `${n} ${n === 1 ? 'boleto' : 'boletos'}`;
+const boletosTxt = (n, ninos = 0) => `${n} ${n === 1 ? 'boleto' : 'boletos'}${ninos ? ` (${detalleNinos(n, ninos)})` : ''}`;
 const fmtFecha = (iso) => iso ? new Date(iso).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', timeZone: 'America/Mexico_City' }) : '';
 
 const personasTxt = (n) => `${n} ${n === 1 ? 'persona' : 'personas'}`;
@@ -129,7 +129,7 @@ function avisarCambios(antes, despues) {
     if (!a) return;
     if (a.respondido_at !== r.respondido_at && r.estado !== 'pendiente') {
       nuevos.add(r.id);
-      if (r.estado === 'asiste') toast(`${r.nombre} confirmó ${boletosTxt(r.boletos_confirmados)}`, 'check');
+      if (r.estado === 'asiste') toast(`${r.nombre} confirmó ${boletosTxt(r.boletos_confirmados, r.ninos_confirmados)}`, 'check');
       else toast(`${r.nombre} avisó que no podrá asistir`, 'envelope-simple');
     }
   });
@@ -140,11 +140,12 @@ function avisarCambios(antes, despues) {
 //  Render
 // ---------------------------------------------------------------------
 function calcular(rows) {
-  const s = { inv: rows.length, boletos: 0, si: 0, no: 0, pend: 0, resp: 0, porEstado: { asiste: 0, no_asiste: 0, pendiente: 0 } };
+  const s = { inv: rows.length, boletos: 0, ninos: 0, si: 0, siNinos: 0, no: 0, pend: 0, resp: 0, porEstado: { asiste: 0, no_asiste: 0, pendiente: 0 } };
   rows.forEach((r) => {
     s.boletos += r.boletos;
+    s.ninos += r.ninos || 0;
     s.porEstado[r.estado] = (s.porEstado[r.estado] || 0) + 1;
-    if (r.estado === 'asiste') { s.si += r.boletos_confirmados; s.no += r.boletos - r.boletos_confirmados; s.resp++; }
+    if (r.estado === 'asiste') { s.si += r.boletos_confirmados; s.siNinos += r.ninos_confirmados || 0; s.no += r.boletos - r.boletos_confirmados; s.resp++; }
     else if (r.estado === 'no_asiste') { s.no += r.boletos; s.resp++; }
     else s.pend += r.boletos;
   });
@@ -161,6 +162,8 @@ function render() {
   $('#s-inv').textContent = s.inv;
   $('#s-resp').textContent = s.resp;
   $('#s-faltan').textContent = s.inv - s.resp;
+  $('#s-menu-adulto').textContent = s.si - s.siNinos;
+  $('#s-menu-nino').textContent = s.siNinos;
   const total = s.boletos || 1;
   $('#m-si').style.flexGrow = s.si / total; $('#m-si').style.flexBasis = '0';
   $('#m-no').style.flexGrow = s.no / total; $('#m-no').style.flexBasis = '0';
@@ -208,7 +211,7 @@ function filtradas() {
 
 function badge(r) {
   if (r.estado === 'asiste') {
-    const sub = r.boletos > 1 ? `<span class="badge-sub">${r.boletos_confirmados} de ${r.boletos} boletos · ${fmtFecha(r.respondido_at)}</span>` : `<span class="badge-sub">${fmtFecha(r.respondido_at)}</span>`;
+    const sub = r.boletos > 1 ? `<span class="badge-sub">${r.boletos_confirmados} de ${r.boletos} boletos${r.ninos ? `, ${r.ninos_confirmados || 'ninguno'} de niño` : ''} · ${fmtFecha(r.respondido_at)}</span>` : `<span class="badge-sub">${fmtFecha(r.respondido_at)}</span>`;
     const libres = r.boletos - r.boletos_confirmados;
     const liberar = libres > 0 ? `<button class="linklike badge-sub" type="button" data-accion="liberar">Liberar ${boletosTxt(libres)}</button>` : '';
     return `<span class="badge badge--si">${icon('check')}Asistirán</span>${sub}${liberar}`;
@@ -236,7 +239,7 @@ function renderTabla() {
   tbody.innerHTML = rows.map((r) => `
     <tr data-id="${esc(r.id)}" class="${state.resaltar?.has(r.id) ? 'is-new' : ''}">
       <td class="cell-name"><strong>${esc(r.nombre)}</strong>${r.notas ? `<small>${esc(r.notas)}</small>` : ''}</td>
-      <td class="cell-tickets num">${boletosTxt(r.boletos)}${mesasTxt(r.id) ? `<small>${mesasTxt(r.id)}</small>` : ''}</td>
+      <td class="cell-tickets num">${boletosTxt(r.boletos)}${r.ninos ? `<small class="nino">${r.ninos} de niño</small>` : ''}${mesasTxt(r.id) ? `<small>${mesasTxt(r.id)}</small>` : ''}</td>
       <td class="cell-status">${badge(r)}</td>
       <td class="cell-msg">${r.mensaje ? `<p title="${esc(r.mensaje)}">“${esc(r.mensaje)}”</p>` : ''}</td>
       <td class="cell-actions">
@@ -287,7 +290,7 @@ async function copiar(texto) {
 function enlaceWhatsApp(r) {
   const texto = CONFIG.mensajeWhatsApp
     .replaceAll('{familia}', r.nombre)
-    .replaceAll('{boletos}', boletosTxt(r.boletos))
+    .replaceAll('{boletos}', boletosTxt(r.boletos, r.ninos))
     .replaceAll('{enlace}', invitationUrl(r.slug));
   let tel = String(r.telefono || '').replace(/\D/g, '');
   if (tel.length === 10) tel = `52${tel}`;
@@ -304,8 +307,8 @@ async function accionFila(accion, id) {
     window.open(enlaceWhatsApp(r), '_blank', 'noopener');
   } else if (accion === 'liberar') {
     try {
-      await admin.update(r.id, { boletos: r.boletos_confirmados });
-      toast(`${r.nombre} se queda con ${boletosTxt(r.boletos_confirmados)}`);
+      await admin.update(r.id, { boletos: r.boletos_confirmados, ...('ninos' in r ? { ninos: r.ninos_confirmados } : {}) });
+      toast(`${r.nombre} se queda con ${boletosTxt(r.boletos_confirmados, r.ninos_confirmados)}`);
     } catch (e) { toast(e.message, 'x'); }
     await cargar();
   } else if (accion === 'editar') {
@@ -333,13 +336,16 @@ function abrirDialogo(r = null) {
   if (r) {
     f.nombre.value = r.nombre;
     f.boletos.value = r.boletos;
+    f.ninos.value = r.ninos || 0;
     f.telefono.value = r.telefono || '';
     f.notas.value = r.notas || '';
     f.fecha_limite.value = r.fecha_limite || '';
     f.estado.value = r.estado;
     f.boletos_confirmados.value = r.estado === 'asiste' ? r.boletos_confirmados : r.boletos;
+    f.ninos_confirmados.value = (r.estado === 'asiste' ? r.ninos_confirmados : r.ninos) || 0;
   } else {
     f.boletos.value = 2;
+    f.ninos.value = 0;
     f.fecha_limite.value = fechaSugerida();
   }
   $('#nota-fecha').textContent = notaFecha();
@@ -348,11 +354,26 @@ function abrirDialogo(r = null) {
   f.nombre.focus();
 }
 
-function syncConfirmados() {
+/** Entre cuántos y cuántos de los confirmados pueden ser niños, según los boletos de cada tipo. */
+function rangoNinos(f) {
+  const boletos = +f.boletos.value || 0, ninos = +f.ninos.value || 0, confirmados = +f.boletos_confirmados.value || 0;
+  return [Math.max(0, confirmados - (boletos - ninos)), Math.min(ninos, confirmados)];
+}
+
+function syncConfirmados(e) {
   const f = $('#form-inv');
   const visible = f.estado.value === 'asiste';
   $('#fld-confirmados').style.visibility = visible ? 'visible' : 'hidden';
   f.boletos_confirmados.max = f.boletos.value || 30;
+  f.ninos.max = f.boletos.value || 30;
+
+  // Si solo hay una cantidad posible se llena sola; si hay duda, se pregunta
+  const [min, max] = rangoNinos(f);
+  const campo = f.ninos_confirmados;
+  $('#fld-ninos-confirmados').hidden = !visible || !(+f.ninos.value > 0);
+  campo.min = min; campo.max = max;
+  if (min === max) campo.value = min;
+  else if (e?.target === f.ninos || campo.value === '' || +campo.value < min || +campo.value > max) campo.value = '';
 }
 
 async function guardarInvitacion(e) {
@@ -360,6 +381,7 @@ async function guardarInvitacion(e) {
   const f = $('#form-inv');
   const nombre = f.nombre.value.trim();
   const boletos = parseInt(f.boletos.value, 10);
+  const ninos = f.ninos.value.trim() === '' ? 0 : Number(f.ninos.value);
   let valido = true;
   const marcar = (campo, msg) => {
     valido = false;
@@ -370,12 +392,22 @@ async function guardarInvitacion(e) {
   $$('[aria-invalid]', f).forEach((x) => x.removeAttribute('aria-invalid'));
   if (!nombre) marcar('nombre', 'Escribe el nombre de la familia o del invitado.');
   if (!(boletos >= 1 && boletos <= 30)) marcar('boletos', 'Usa un número entre 1 y 30.');
+  else if (!(Number.isInteger(ninos) && ninos >= 0 && ninos <= boletos)) marcar('ninos', `Usa un número entre 0 y ${boletos}.`);
   const r = state.editando;
   const fecha = f.fecha_limite.value;
   if (!r && fechaPasada(fecha || CONFIG.fechaLimiteConfirmacion)) marcar('fecha_limite', 'Elige una fecha que no haya pasado. Si no, la familia no podrá confirmar.');
   if (r && f.estado.value === 'asiste') {
     const c = parseInt(f.boletos_confirmados.value, 10);
     if (!(c >= 1 && c <= boletos)) { valido = false; $('#inv-error').textContent = `Los boletos confirmados deben estar entre 1 y ${boletos}.`; }
+    else if (valido && ninos) {
+      const [min, max] = rangoNinos(f);
+      const k = f.ninos_confirmados.value.trim() === '' ? NaN : Number(f.ninos_confirmados.value);
+      if (!(Number.isInteger(k) && k >= min && k <= max)) {
+        valido = false;
+        f.ninos_confirmados.setAttribute('aria-invalid', 'true');
+        $('#inv-error').textContent = `Indica cuántos de los ${c} confirmados son niños, entre ${min} y ${max}.`;
+      }
+    }
   }
   if (!valido) { f.querySelector('[aria-invalid]')?.focus(); return; }
 
@@ -384,6 +416,10 @@ async function guardarInvitacion(e) {
   try {
     const valores = { nombre, boletos, telefono: f.telefono.value, notas: f.notas.value };
     if (fecha || r?.fecha_limite) valores.fecha_limite = fecha;
+    if (ninos || r?.ninos) {
+      valores.ninos = ninos;
+      if (r) valores.ninos_confirmados = f.estado.value === 'asiste' && ninos ? +f.ninos_confirmados.value : 0;
+    }
     if (r) {
       if (f.estado.value !== r.estado || (f.estado.value === 'asiste' && +f.boletos_confirmados.value !== r.boletos_confirmados)) {
         Object.assign(valores, { estado: f.estado.value, boletos_confirmados: +f.boletos_confirmados.value, marcarRespondido: true });
@@ -431,8 +467,11 @@ function filasExport() {
   return state.rows.map((r) => ({
     'Familia o invitado': r.nombre,
     'Boletos asignados': r.boletos,
+    'Boletos de niño': r.ninos || 0,
     'Respuesta': ESTADOS[r.estado],
     'Boletos confirmados': r.estado === 'asiste' ? r.boletos_confirmados : 0,
+    'Adultos confirmados': r.estado === 'asiste' ? r.boletos_confirmados - (r.ninos_confirmados || 0) : 0,
+    'Niños confirmados': r.estado === 'asiste' ? r.ninos_confirmados || 0 : 0,
     'Mesa': mesasTxt(r.id),
     'Fecha límite': limiteDe(r) || '',
     'Mensaje': r.mensaje || '',
@@ -450,19 +489,20 @@ async function exportarExcel() {
   try {
     const XLSX = await cargarXLSX();
     const ws = XLSX.utils.json_to_sheet(filasExport());
-    ws['!cols'] = [{ wch: 32 }, { wch: 10 }, { wch: 14 }, { wch: 12 }, { wch: 14 }, { wch: 12 }, { wch: 50 }, { wch: 14 }, { wch: 28 }, { wch: 20 }, { wch: 60 }];
+    ws['!cols'] = [{ wch: 32 }, { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 14 }, { wch: 12 }, { wch: 50 }, { wch: 14 }, { wch: 28 }, { wch: 20 }, { wch: 60 }];
     const s = calcular(state.rows);
     const resumen = XLSX.utils.aoa_to_sheet([
       ['Resumen', ''],
       ['Invitaciones', s.inv], ['Boletos asignados', s.boletos], ['Boletos confirmados', s.si],
+      ['Boletos de niño asignados', s.ninos], ['Menús de adulto confirmados', s.si - s.siNinos], ['Menús de niño confirmados', s.siNinos],
       ['No asistirán', s.no], ['Sin responder', s.pend], ['Lugares disponibles para invitar', lugaresDisponibles(s) ?? ''], ['Fecha del reporte', new Date().toLocaleString('es-MX')],
     ]);
-    resumen['!cols'] = [{ wch: 22 }, { wch: 22 }];
+    resumen['!cols'] = [{ wch: 30 }, { wch: 22 }];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Invitados');
     if (state.mesas.length) {
       const mesas = XLSX.utils.json_to_sheet(filasMesas());
-      mesas['!cols'] = [{ wch: 8 }, { wch: 24 }, { wch: 10 }, { wch: 10 }, { wch: 8 }, { wch: 32 }, { wch: 9 }];
+      mesas['!cols'] = [{ wch: 8 }, { wch: 24 }, { wch: 10 }, { wch: 10 }, { wch: 8 }, { wch: 32 }, { wch: 9 }, { wch: 9 }];
       XLSX.utils.book_append_sheet(wb, mesas, 'Mesas');
     }
     XLSX.utils.book_append_sheet(wb, resumen, 'Resumen');
@@ -489,12 +529,12 @@ function descargarBlob(blob, nombre) {
 }
 
 async function descargarPlantilla() {
-  const datos = [['nombre', 'boletos', 'telefono'], ['Familia Hernández Ruiz', 4, '5512345678'], ['Tía Rosa Galicia', 1, '']];
+  const datos = [['nombre', 'boletos', 'ninos', 'telefono'], ['Familia Hernández Ruiz', 4, 1, '5512345678'], ['Tía Rosa Galicia', 1, 0, '']];
   try {
     const XLSX = await cargarXLSX();
     const wb = XLSX.utils.book_new();
     const ws = XLSX.utils.aoa_to_sheet(datos);
-    ws['!cols'] = [{ wch: 32 }, { wch: 10 }, { wch: 14 }];
+    ws['!cols'] = [{ wch: 32 }, { wch: 10 }, { wch: 10 }, { wch: 14 }];
     XLSX.utils.book_append_sheet(wb, ws, 'Invitados');
     XLSX.writeFile(wb, 'plantilla-invitados.xlsx');
   } catch {
@@ -515,7 +555,7 @@ async function leerArchivo(file) {
     const XLSX = await cargarXLSX();
     const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
     const filas = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
-    const alias = { nombre: ['nombre', 'familia', 'invitado', 'invitados', 'name'], boletos: ['boletos', 'pases', 'lugares', 'cantidad', 'personas'], telefono: ['telefono', 'whatsapp', 'celular', 'tel', 'phone'] };
+    const alias = { nombre: ['nombre', 'familia', 'invitado', 'invitados', 'name'], boletos: ['boletos', 'pases', 'lugares', 'cantidad', 'personas'], ninos: ['ninos', 'nino', 'boletosdenino', 'boletosnino', 'boletosninos'], telefono: ['telefono', 'whatsapp', 'celular', 'tel', 'phone'] };
     const buscar = (row, campo) => {
       const k = Object.keys(row).find((c) => alias[campo].includes(normalizarCol(c)));
       return k ? row[k] : '';
@@ -524,9 +564,10 @@ async function leerArchivo(file) {
     filas.forEach((row, i) => {
       const nombre = String(buscar(row, 'nombre')).trim();
       const boletos = parseInt(buscar(row, 'boletos'), 10);
+      const ninos = Number(buscar(row, 'ninos') || 0);
       if (!nombre && !boletos) return;
-      if (!nombre || !(boletos >= 1 && boletos <= 30)) errores.push(i + 2);
-      else validas.push({ nombre, boletos, telefono: String(buscar(row, 'telefono') || '') });
+      if (!nombre || !(boletos >= 1 && boletos <= 30) || !(Number.isInteger(ninos) && ninos >= 0 && ninos <= boletos)) errores.push(i + 2);
+      else validas.push({ nombre, boletos, ...(ninos ? { ninos } : {}), telefono: String(buscar(row, 'telefono') || '') });
     });
     state.importables = validas;
     if (!validas.length) {
@@ -534,11 +575,12 @@ async function leerArchivo(file) {
       return;
     }
     const total = validas.reduce((a, r) => a + r.boletos, 0);
+    const totalNinos = validas.reduce((a, r) => a + (r.ninos || 0), 0);
     const disponibles = lugaresDisponibles(calcular(state.rows));
-    $('#imp-preview').innerHTML = `<strong>${validas.length} invitaciones, ${total} boletos en total.</strong>
+    $('#imp-preview').innerHTML = `<strong>${validas.length} invitaciones, ${total} boletos en total${totalNinos ? `, ${totalNinos} de niño` : ''}.</strong>
       ${disponibles !== null && total > disponibles ? `<p class="form-error">Son más que los ${Math.max(0, disponibles)} lugares disponibles en las mesas.</p>` : ''}
-      <ul>${validas.slice(0, 6).map((r) => `<li>${esc(r.nombre)}: ${boletosTxt(r.boletos)}</li>`).join('')}${validas.length > 6 ? `<li>y ${validas.length - 6} más</li>` : ''}</ul>
-      ${errores.length ? `<p class="form-error">Se omitirán las filas ${errores.slice(0, 8).join(', ')}${errores.length > 8 ? '…' : ''} porque les falta nombre o el número de boletos no es válido.</p>` : ''}`;
+      <ul>${validas.slice(0, 6).map((r) => `<li>${esc(r.nombre)}: ${boletosTxt(r.boletos, r.ninos)}</li>`).join('')}${validas.length > 6 ? `<li>y ${validas.length - 6} más</li>` : ''}</ul>
+      ${errores.length ? `<p class="form-error">Se omitirán las filas ${errores.slice(0, 8).join(', ')}${errores.length > 8 ? '…' : ''} porque les falta nombre o el número de boletos o de niños no es válido.</p>` : ''}`;
     $('#imp-preview').hidden = false;
     $('#imp-ok').disabled = false;
     $('#imp-ok').textContent = `Importar ${validas.length}`;
@@ -626,7 +668,7 @@ function bindEvents() {
 
   $('#form-inv').addEventListener('submit', guardarInvitacion);
   $('#form-inv').estado.addEventListener('change', syncConfirmados);
-  $('#form-inv').boletos.addEventListener('input', syncConfirmados);
+  ['boletos', 'ninos', 'boletos_confirmados'].forEach((c) => $('#form-inv')[c].addEventListener('input', syncConfirmados));
 
   $('#del-ok').addEventListener('click', async () => {
     const r = state.borrando;

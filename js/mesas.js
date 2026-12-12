@@ -11,6 +11,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const lugaresTxt = (n) => `${n} ${n === 1 ? 'lugar' : 'lugares'}`;
 const libresTxt = (n) => `${lugaresTxt(n)} ${n === 1 ? 'libre' : 'libres'}`;
 const personasTxt = (n) => `${n} ${n === 1 ? 'persona' : 'personas'}`;
+const ninosTxt = (n) => `${n} ${n === 1 ? 'niño' : 'niños'}`;
 const suma = (lista) => lista.reduce((n, a) => n + a.lugares, 0);
 const porNombre = (a, b) => a.nombre.localeCompare(b.nombre, 'es');
 
@@ -26,6 +27,7 @@ function necesarios(r) {
   if (r.estado === 'asiste') return r.boletos_confirmados;
   return r.estado === 'no_asiste' ? 0 : r.boletos;
 }
+const necesariosNinos = (r) => (r.estado === 'asiste' ? r.ninos_confirmados : r.estado === 'no_asiste' ? 0 : r.ninos) || 0;
 const asientosDe = (id) => state.asientos.filter((a) => a.invitacion_id === id);
 const asientosEn = (id) => state.asientos.filter((a) => a.mesa_id === id);
 const asiento = (mesaId, invId) => state.asientos.find((a) => a.mesa_id === mesaId && a.invitacion_id === invId);
@@ -35,6 +37,31 @@ const libres = (m) => m.capacidad - ocupados(m);
 const familia = (id) => state.rows.find((r) => r.id === id);
 const mesaPorId = (id) => state.mesas.find((m) => m.id === id);
 const nombreMesa = (m) => `Mesa ${m.numero}${m.nombre ? ` (${m.nombre})` : ''}`;
+
+/**
+ * Niños de una familia en cada mesa (Map mesa_id -> cantidad). Parte de lo guardado y lo
+ * ajusta si después cambiaron los boletos de niño o la respuesta de la familia.
+ */
+function repartoNinos(r) {
+  const lista = asientosDe(r.id);
+  let quedan = necesariosNinos(r);
+  const reparto = new Map(lista.map((a) => {
+    const n = Math.min(a.ninos || 0, a.lugares, quedan);
+    quedan -= n;
+    return [a.mesa_id, n];
+  }));
+  // Los niños que no caben entre quienes faltan por sentar ya están en alguna de sus mesas
+  let faltan = quedan - Math.max(0, pendientes(r));
+  lista.forEach((a) => {
+    const n = Math.min(Math.max(0, faltan), a.lugares - reparto.get(a.mesa_id));
+    reparto.set(a.mesa_id, reparto.get(a.mesa_id) + n);
+    faltan -= n;
+  });
+  return reparto;
+}
+const ninosEn = (a) => { const r = familia(a.invitacion_id); return r ? repartoNinos(r).get(a.mesa_id) || 0 : 0; };
+const sumaNinos = (lista) => lista.reduce((n, a) => n + ninosEn(a), 0);
+const ninosPendientes = (r) => Math.max(0, necesariosNinos(r) - sumaNinos(asientosDe(r.id)));
 const tipo = (m) => (ocupados(m) === 0 ? 'vacias' : libres(m) > 0 ? 'lugar' : 'llenas');
 
 /** Texto con las mesas de una familia, por ejemplo "Mesa 4" o "Mesas 4 y 5". */
@@ -49,8 +76,8 @@ export function filasMesas() {
   return state.mesas.flatMap((m) => {
     const base = { 'Mesa': m.numero, 'Nombre': m.nombre || '', 'Capacidad': m.capacidad, 'Ocupados': ocupados(m), 'Libres': libres(m) };
     const gente = asientosEn(m.id);
-    if (!gente.length) return [{ ...base, 'Familia o invitado': '', 'Lugares': '' }];
-    return gente.map((a) => ({ ...base, 'Familia o invitado': familia(a.invitacion_id)?.nombre || '', 'Lugares': a.lugares }));
+    if (!gente.length) return [{ ...base, 'Familia o invitado': '', 'Lugares': '', 'Niños': '' }];
+    return gente.map((a) => ({ ...base, 'Familia o invitado': familia(a.invitacion_id)?.nombre || '', 'Lugares': a.lugares, 'Niños': ninosEn(a) }));
   });
 }
 
@@ -98,7 +125,7 @@ function renderSinMesa(lista) {
     <li>
       <button type="button" data-sentar="${esc(r.id)}">
         <span class="sin__nombre">${esc(r.nombre)}</span>
-        <span class="sin__info">${personasTxt(pendientes(r))}${r.estado === 'asiste' ? '' : ', sin responder'}</span>
+        <span class="sin__info">${personasTxt(pendientes(r))}${ninosPendientes(r) ? `, <span class="nino">${ninosTxt(ninosPendientes(r))}</span>` : ''}${r.estado === 'asiste' ? '' : ', sin responder'}</span>
       </button>
     </li>`).join('') || `<li class="sin__vacio">${vacio}</li>`;
 }
@@ -116,9 +143,14 @@ function tarjeta(m) {
   const gente = asientosEn(m.id).map((a) => ({ a, r: familia(a.invitacion_id) })).filter((x) => x.r)
     .sort((x, y) => porNombre(x.r, y.r));
   const n = libres(m), usados = ocupados(m);
-  const firmes = suma(gente.filter(({ r }) => r.estado === 'asiste').map(({ a }) => a));
-  const puntos = Array.from({ length: m.capacidad }, (_, i) =>
-    `<i class="${i < firmes ? 'is-si' : i < usados ? 'is-pend' : ''}"></i>`).join('');
+  const ninos = sumaNinos(gente.map(({ a }) => a));
+  const firmes = gente.filter(({ r }) => r.estado === 'asiste').map(({ a }) => a);
+  const ninosFirmes = sumaNinos(firmes);
+  // Primero los confirmados y luego los que faltan por responder; los niños van en azul
+  const puntos = [
+    ['is-si', suma(firmes) - ninosFirmes], ['is-nino', ninosFirmes],
+    ['is-pend', usados - suma(firmes) - (ninos - ninosFirmes)], ['is-nino-pend', ninos - ninosFirmes], ['', n],
+  ].map(([clase, veces]) => `<i class="${clase}"></i>`.repeat(Math.max(0, veces))).join('');
   const cupoTxt = n === 0 ? 'Llena' : usados === 0 ? `Vacía, ${libresTxt(n)}` : libresTxt(n);
   return `
     <article class="mesa" data-mesa="${esc(m.id)}" aria-label="${esc(nombreMesa(m))}">
@@ -130,12 +162,13 @@ function tarjeta(m) {
         <button class="icon-btn" type="button" data-editar-mesa title="Editar mesa" aria-label="Editar mesa ${m.numero}">${icon('pencil-simple')}</button>
       </header>
       <div class="mesa__puntos" aria-hidden="true">${puntos}</div>
-      <p class="mesa__cupo">${cupoTxt}</p>
+      <p class="mesa__cupo">${cupoTxt}${ninos ? `, <span class="nino">${ninosTxt(ninos)}</span>` : ''}</p>
       <ul class="mesa__gente">${gente.map(({ a, r }) => {
         const sobran = -pendientes(r);
         const nota = r.estado === 'no_asiste' ? 'No asistirán' : sobran > 0 ? `Sobran ${sobran}` : r.estado === 'pendiente' ? 'Sin responder' : '';
+        const peques = ninosEn(a);
         return `<li><button type="button" data-asiento="${esc(r.id)}" title="Cambiar o quitar">
-          <span>${esc(r.nombre)}${nota ? `<small class="${sobran > 0 ? 'is-alerta' : ''}">${nota}</small>` : ''}</span>
+          <span>${esc(r.nombre)}${peques ? `<small class="nino">${ninosTxt(peques)}</small>` : ''}${nota ? `<small class="${sobran > 0 ? 'is-alerta' : ''}">${nota}</small>` : ''}</span>
           <b>${a.lugares}</b></button></li>`;
       }).join('')}</ul>
       ${n > 0 ? `<button class="btn btn--quiet btn--sm mesa__add" type="button" data-agregar>${icon('plus')}Sentar aquí</button>` : ''}
@@ -176,6 +209,29 @@ function maximo() {
   return Math.min(porSentar(), m ? cupo(m) : Infinity);
 }
 
+// Los niños que faltan por sentar, contando los que ya están en el lugar que se edita
+function ninosPorSentar() {
+  const r = familia($('#form-asiento').familia.value);
+  if (!r) return 0;
+  return Math.min(porSentar(), ninosPendientes(r) + (vista.original ? ninosEn(vista.original) : 0));
+}
+/** Entre cuántos y cuántos de esos lugares pueden ser de niño. */
+function rangoNinos(lugares) {
+  const ninos = ninosPorSentar();
+  return [Math.max(0, lugares - (porSentar() - ninos)), Math.min(ninos, lugares)];
+}
+
+function sugerirNinos() {
+  const f = $('#form-asiento');
+  const lugares = parseInt(f.lugares.value, 10) || 0, o = vista.original;
+  const [min, max] = rangoNinos(lugares);
+  f.ninos.min = min; f.ninos.max = max;
+  // Si la familia se divide, se propone que los niños queden con al menos un adulto
+  const sugeridos = o && o.lugares === lugares ? ninosEn(o) : lugares - 1;
+  f.ninos.value = Math.max(min, Math.min(max, sugeridos));
+  $('#fld-asiento-ninos').hidden = min >= max;
+}
+
 function pintarMesas(valor) {
   const n = porSentar();
   const select = $('#form-asiento').mesa;
@@ -192,6 +248,7 @@ function sugerirLugares() {
   const max = maximo(), total = porSentar(), quedan = total - max;
   f.lugares.max = max;
   f.lugares.value = max || '';
+  sugerirNinos();
   $('#asiento-nota').textContent = !f.familia.value ? ''
     : total === 0 ? 'Esta familia ya no necesita lugares. Puedes quitarla de la mesa.'
       : quedan > 0 ? `En esta mesa no caben todos: ${personasTxt(quedan)} ${quedan === 1 ? 'quedará' : 'quedarán'} por sentar.` : '';
@@ -204,13 +261,19 @@ async function guardarAsiento(e) {
   const invId = f.familia.value, mesaId = f.mesa.value, n = parseInt(f.lugares.value, 10), max = maximo();
   const error = !invId ? 'Elige una familia.' : !mesaId ? 'Elige una mesa.'
     : !(n >= 1 && n <= max) ? `Usa un número entre 1 y ${max}.` : '';
-  $('#asiento-error').textContent = error;
-  if (error) return;
+  const [min, tope] = rangoNinos(n);
+  const ninos = f.ninos.value.trim() === '' ? NaN : Number(f.ninos.value);
+  const errorNinos = !error && !(Number.isInteger(ninos) && ninos >= min && ninos <= tope) ? `Los niños en esta mesa deben ser entre ${min} y ${tope}.` : '';
+  $('#asiento-error').textContent = error || errorNinos;
+  if (error || errorNinos) return;
   const o = vista.original;
   const mismaMesa = o?.mesa_id === mesaId;
-  const yaAhi = mismaMesa ? 0 : asiento(mesaId, invId)?.lugares || 0;
+  const previo = mismaMesa ? null : asiento(mesaId, invId);
+  const yaAhi = previo?.lugares || 0;
+  // Sin la columna en Supabase no se manda nada de niños
+  const totalNinos = 'ninos' in familia(invId) ? ninos + (previo ? ninosEn(previo) : 0) : undefined;
   await ejecutar($('#asiento-ok'), $('#asiento-error'), async () => {
-    await admin.setAsiento(mesaId, invId, yaAhi + n);
+    await admin.setAsiento(mesaId, invId, yaAhi + n, totalNinos);
     if (o && !mismaMesa) await admin.setAsiento(o.mesa_id, invId, 0);
     $('#dlg-asiento').close();
     toast(`${familia(invId).nombre}: ${lugaresTxt(n)} en la mesa ${mesaPorId(mesaId).numero}`);
@@ -346,6 +409,7 @@ export function iniciarMesas(ctx) {
   f.addEventListener('submit', guardarAsiento);
   f.familia.addEventListener('change', () => { pintarMesas(f.mesa.value); sugerirLugares(); });
   f.mesa.addEventListener('change', sugerirLugares);
+  f.lugares.addEventListener('input', sugerirNinos);
   $('#asiento-quitar').addEventListener('click', quitarAsiento);
 
   $('#btn-mesas').addEventListener('click', () => {

@@ -28,9 +28,9 @@ Al abrirlo, el invitado ve:
 6. **Perrito:** se asoma con una copa de vino al llegar a él (`config.js` → `perrito`).
 7. **Regalos:** un mensaje de agradecimiento y, cuando haya enlace, el botón de la lista de Amazon.
 8. **Confirma tu asistencia:**
-   - "Esta invitación contiene **X boletos**".
+   - "Esta invitación contiene **X boletos**" y, si la familia tiene boletos de niño, "2 de adulto y 1 de niño".
    - ¿Nos acompañarán? **Sí / No**.
-   - Si responde que sí, elige cuántos de sus X boletos va a usar (con botones grandes de + y −, pensados para personas mayores).
+   - Si responde que sí, elige cuántos de sus X boletos va a usar (con botones grandes de + y −, pensados para personas mayores). Con boletos de niño, elige por separado cuántos adultos y cuántos niños irán.
    - Mensaje opcional para los novios.
    - Al confirmar caen hojitas y corazones verdes, y se ofrece agregar el evento al calendario.
    - Puede **cambiar su respuesta** después usando el mismo enlace.
@@ -41,15 +41,16 @@ Si alguien abre el sitio sin enlace personal, ve toda la invitación pero, en lu
 ### El panel de control (`admin.html`)
 Solo para los novios (requiere correo y contraseña):
 
-- **Resumen:** boletos confirmados de los asignados, barra de asistentes / no asistirán / sin responder, y cuántas familias ya respondieron.
+- **Resumen:** boletos confirmados de los asignados, barra de asistentes / no asistirán / sin responder, cuántas familias ya respondieron, y los menús de adulto y de niño confirmados.
 - **Lista de invitaciones** con búsqueda y filtros (Todas, Asistirán, No asistirán, Sin responder).
-- **Nueva invitación:** nombre de la familia, número de boletos, WhatsApp (opcional) y notas internas. Al crearla, el enlace se copia automáticamente.
+- **Nueva invitación:** nombre de la familia, número de boletos en total y cuántos son de niño, WhatsApp (opcional) y notas internas. Al crearla, el enlace se copia automáticamente.
 - Por cada familia: **copiar enlace**, **enviar por WhatsApp** (con mensaje prellenado), **editar** y **eliminar**.
 - **Registrar respuestas a mano** (si alguien les confirma por teléfono): en Editar, sección "Respuesta".
-- **Importar lista** desde Excel o CSV (columnas `nombre`, `boletos`, `telefono`). Incluye plantilla descargable.
+- **Importar lista** desde Excel o CSV (columnas `nombre`, `boletos`, `ninos`, `telefono`; las dos últimas son opcionales). Incluye plantilla descargable.
 - **Descargar Excel** con dos hojas: lista completa con enlaces y resumen.
 - **Tiempo real:** cuando una familia confirma, el panel se actualiza solo y muestra un aviso.
-- **Mesas** (pestaña aparte, los invitados no la ven): 27 mesas de 10, con filtros de vacías, con lugar y llenas. Permite sentar, mover o repartir familias, cambiar la capacidad, y agregar o quitar mesas. Cuentan los boletos confirmados; si la familia aún no responde, se apartan todos sus boletos.
+- **Mesas** (pestaña aparte, los invitados no la ven): 27 mesas de 10, con filtros de vacías, con lugar y llenas. Permite sentar, mover o repartir familias, cambiar la capacidad, y agregar o quitar mesas. Cuentan los boletos confirmados; si la familia aún no responde, se apartan todos sus boletos. Los niños se ven con una bolita azul (azul claro si la familia aún no responde).
+- **Boletos de niño:** van incluidos en el total de la familia y llevan otro menú. Un adulto no puede usar un boleto de niño; si una familia quiere ese cambio, se ajusta en Editar.
 - **Mensajes para ustedes:** todos los mensajes que dejaron los invitados.
 
 ---
@@ -139,7 +140,7 @@ En el panel, el botón **Restaurar datos de ejemplo** reinicia el demo.
 ### Cómo está protegida la información
 - Los invitados **no pueden leer la tabla**. Solo pueden consultar y responder **su propia invitación** a través de dos funciones (`obtener_invitacion` y `responder_invitacion`), y solo si conocen su enlace.
 - Los enlaces llevan 4 caracteres aleatorios (`familia-garcia-x7k2`) para que no se puedan adivinar.
-- La base de datos rechaza confirmar más boletos de los asignados.
+- La base de datos rechaza confirmar más boletos de los asignados, tanto de adulto como de niño.
 - Solo los correos en la tabla `admins` pueden ver, crear, editar o borrar invitaciones.
 - El panel tiene `noindex` para que no aparezca en buscadores.
 
@@ -251,6 +252,7 @@ Referencias tomadas como inspiración (no copiadas): invitaciones web de una sol
 | Salvia clara | `#E4E9D8` | Botones suaves y etiquetas |
 | Niebla | `#EEF1E6` | Fondo de la sección de confirmación |
 | Mesa | `#DDE3CF` | Fondo detrás de la tarjeta en computadora |
+| Azul niño | `#2F6DB0` | Boletos y lugares de niño, solo en el panel |
 
 Todos los textos cumplen contraste AA. La paleta anterior (bugambilias rosas) quedó reemplazada.
 

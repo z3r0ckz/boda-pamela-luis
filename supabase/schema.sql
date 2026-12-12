@@ -75,67 +75,6 @@ create policy "admin ve su registro" on public.admins
   using (lower(email) = lower(coalesce(auth.jwt() ->> 'email', '')));
 
 -- ---------------------------------------------------------------------
---  Funciones públicas para la invitación
--- ---------------------------------------------------------------------
-
--- =====================================================================
---  FECHA LÍMITE POR FAMILIA (para la segunda ronda de invitaciones)
---  Si ya habías ejecutado este archivo antes, copia y ejecuta solo desde
---  aquí hasta "FIN DE FECHA LÍMITE". Se puede ejecutar más de una vez.
--- =====================================================================
-alter table public.invitaciones add column if not exists fecha_limite date;
-
-drop function if exists public.obtener_invitacion(text);
-create function public.obtener_invitacion(p_slug text)
-returns table (nombre text, boletos int, estado text, boletos_confirmados int, mensaje text, respondido_at timestamptz, fecha_limite date)
-language sql stable security definer
-set search_path = public
-as $$
-  select i.nombre, i.boletos, i.estado, i.boletos_confirmados, i.mensaje, i.respondido_at, i.fecha_limite
-  from public.invitaciones i
-  where i.slug = lower(trim(p_slug));
-$$;
-revoke all on function public.obtener_invitacion(text) from public;
-grant execute on function public.obtener_invitacion(text) to anon, authenticated;
-notify pgrst, 'reload schema';
--- ===================== FIN DE FECHA LÍMITE ===========================
-
-
-create or replace function public.responder_invitacion(
-  p_slug text, p_asiste boolean, p_boletos int, p_mensaje text
-)
-returns table (nombre text, boletos int, estado text, boletos_confirmados int, mensaje text, respondido_at timestamptz)
-language plpgsql volatile security definer
-set search_path = public
-as $$
-declare
-  v_inv public.invitaciones%rowtype;
-begin
-  select * into v_inv from public.invitaciones i where i.slug = lower(trim(p_slug)) for update;
-  if not found then
-    raise exception 'invitacion no encontrada' using errcode = 'P0002';
-  end if;
-
-  if p_asiste and (p_boletos is null or p_boletos < 1 or p_boletos > v_inv.boletos) then
-    raise exception 'numero de boletos invalido' using errcode = '22023';
-  end if;
-
-  update public.invitaciones i set
-    estado              = case when p_asiste then 'asiste' else 'no_asiste' end,
-    boletos_confirmados = case when p_asiste then p_boletos else 0 end,
-    mensaje             = nullif(left(trim(coalesce(p_mensaje, '')), 1000), ''),
-    respondido_at       = now()
-  where i.id = v_inv.id;
-
-  return query
-    select i.nombre, i.boletos, i.estado, i.boletos_confirmados, i.mensaje, i.respondido_at
-    from public.invitaciones i where i.id = v_inv.id;
-end $$;
-
-revoke all on function public.responder_invitacion(text, boolean, int, text) from public;
-grant execute on function public.responder_invitacion(text, boolean, int, text) to anon, authenticated;
-
--- ---------------------------------------------------------------------
 --  Tiempo real para el panel
 -- ---------------------------------------------------------------------
 do $$
@@ -236,6 +175,90 @@ begin
   end loop;
 end $$;
 -- ========================== FIN DE MESAS =============================
+
+-- =====================================================================
+--  FECHA LÍMITE, BOLETOS DE NIÑO Y FUNCIONES PARA LOS INVITADOS
+--  Si ya habías ejecutado este archivo antes, copia y ejecuta solo desde
+--  aquí hasta "FIN DE BOLETOS DE NIÑO". Se puede ejecutar más de una vez.
+-- =====================================================================
+alter table public.invitaciones add column if not exists fecha_limite date;
+
+-- "boletos" es el total de la familia; "ninos" dice cuántos de ellos son de niño
+alter table public.invitaciones add column if not exists ninos int not null default 0;
+alter table public.invitaciones add column if not exists ninos_confirmados int not null default 0;
+
+-- Un adulto no puede usar un boleto de niño, ni un niño uno de adulto
+alter table public.invitaciones drop constraint if exists ninos_validos;
+alter table public.invitaciones add constraint ninos_validos check (
+  ninos between 0 and boletos
+  and ninos_confirmados between 0 and ninos
+  and boletos_confirmados - ninos_confirmados between 0 and boletos - ninos
+);
+
+-- Cuántos de los lugares de una familia en una mesa son de niño
+alter table public.asientos add column if not exists ninos int not null default 0;
+alter table public.asientos drop constraint if exists asientos_ninos_validos;
+alter table public.asientos add constraint asientos_ninos_validos check (ninos between 0 and lugares);
+
+drop function if exists public.obtener_invitacion(text);
+create function public.obtener_invitacion(p_slug text)
+returns table (nombre text, boletos int, estado text, boletos_confirmados int, mensaje text, respondido_at timestamptz, fecha_limite date, ninos int, ninos_confirmados int)
+language sql stable security definer
+set search_path = public
+as $$
+  select i.nombre, i.boletos, i.estado, i.boletos_confirmados, i.mensaje, i.respondido_at, i.fecha_limite, i.ninos, i.ninos_confirmados
+  from public.invitaciones i
+  where i.slug = lower(trim(p_slug));
+$$;
+
+-- p_boletos es el total que asistirá y p_ninos cuántos de ellos son niños
+drop function if exists public.responder_invitacion(text, boolean, int, text);
+drop function if exists public.responder_invitacion(text, boolean, int, text, int);
+create function public.responder_invitacion(
+  p_slug text, p_asiste boolean, p_boletos int, p_mensaje text, p_ninos int default null
+)
+returns table (nombre text, boletos int, estado text, boletos_confirmados int, mensaje text, respondido_at timestamptz, ninos int, ninos_confirmados int)
+language plpgsql volatile security definer
+set search_path = public
+as $$
+declare
+  v_inv   public.invitaciones%rowtype;
+  v_ninos int;
+begin
+  select * into v_inv from public.invitaciones i where i.slug = lower(trim(p_slug)) for update;
+  if not found then
+    raise exception 'invitacion no encontrada' using errcode = 'P0002';
+  end if;
+
+  -- Sin p_ninos (una página abierta antes del cambio), los niños cuentan como asistentes
+  v_ninos := coalesce(p_ninos, least(v_inv.ninos, p_boletos));
+  if p_asiste and (
+    p_boletos is null or p_boletos < 1 or p_boletos > v_inv.boletos
+    or v_ninos < 0 or v_ninos > v_inv.ninos
+    or p_boletos - v_ninos not between 0 and v_inv.boletos - v_inv.ninos
+  ) then
+    raise exception 'numero de boletos invalido' using errcode = '22023';
+  end if;
+
+  update public.invitaciones i set
+    estado              = case when p_asiste then 'asiste' else 'no_asiste' end,
+    boletos_confirmados = case when p_asiste then p_boletos else 0 end,
+    ninos_confirmados   = case when p_asiste then v_ninos else 0 end,
+    mensaje             = nullif(left(trim(coalesce(p_mensaje, '')), 1000), ''),
+    respondido_at       = now()
+  where i.id = v_inv.id;
+
+  return query
+    select i.nombre, i.boletos, i.estado, i.boletos_confirmados, i.mensaje, i.respondido_at, i.ninos, i.ninos_confirmados
+    from public.invitaciones i where i.id = v_inv.id;
+end $$;
+
+revoke all on function public.obtener_invitacion(text) from public;
+revoke all on function public.responder_invitacion(text, boolean, int, text, int) from public;
+grant execute on function public.obtener_invitacion(text) to anon, authenticated;
+grant execute on function public.responder_invitacion(text, boolean, int, text, int) to anon, authenticated;
+notify pgrst, 'reload schema';
+-- ===================== FIN DE BOLETOS DE NIÑO ========================
 
 -- ---------------------------------------------------------------------
 --  ¡IMPORTANTE! Cambia este correo por el que usarás para entrar al panel.

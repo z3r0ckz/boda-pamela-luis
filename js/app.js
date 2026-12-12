@@ -2,7 +2,7 @@
 //  Invitación: render de contenido, cuenta regresiva y confirmación
 // =====================================================================
 import { CONFIG } from './config.js';
-import { getInvitation, submitRsvp, isDemo, fechaPasada, fechaTexto } from './data.js';
+import { getInvitation, submitRsvp, isDemo, fechaPasada, fechaTexto, detalleNinos } from './data.js';
 import { icon } from './icons.js';
 import { iniciarMusica } from './musica.js';
 import { ARTE, noviosCorazon, marcoOndulado, guirnalda, ramita, dibujar, observarDibujos, asomar, celebrar, corazonPath } from './ilustraciones.js';
@@ -227,6 +227,7 @@ function encabezadoFamilia(inv) {
     <p class="rsvp__lead">
       <span class="rsvp__family">${esc(inv.nombre)}</span>
       <span class="rsvp__tickets">${icon('users')}Esta invitación contiene <strong>${boletosTxt(inv.boletos)}</strong></span>
+      ${inv.ninos ? `<span class="rsvp__detalle">${detalleNinos(inv.boletos, inv.ninos)}</span>` : ''}
     </p>`;
 }
 
@@ -237,7 +238,7 @@ function renderRespuesta(inv, { recienEnviada = false } = {}) {
   if (inv.estado === 'asiste') {
     titulo = recienEnviada ? '¡Gracias por confirmar!' : 'Tu asistencia está confirmada';
     texto = inv.boletos > 1
-      ? `Reservamos <strong>${boletosTxt(inv.boletos_confirmados)}</strong> de ${inv.boletos}. Te esperamos el 17 de abril.`
+      ? `Reservamos <strong>${boletosTxt(inv.boletos_confirmados)}</strong> de ${inv.boletos}${inv.ninos_confirmados ? `: ${detalleNinos(inv.boletos_confirmados, inv.ninos_confirmados)}` : ''}. Te esperamos el 17 de abril.`
       : 'Reservamos tu lugar. Te esperamos el 17 de abril.';
   } else {
     titulo = recienEnviada ? 'Gracias por avisarnos' : 'Nos avisaste que no podrás venir';
@@ -270,7 +271,18 @@ function renderFormulario(inv) {
   const plural = inv.boletos > 1;
   const yaRespondio = inv.estado !== 'pendiente';
   const inicialAsiste = inv.estado === 'asiste' ? 'si' : inv.estado === 'no_asiste' ? 'no' : '';
-  let cuantos = inv.estado === 'asiste' ? inv.boletos_confirmados : inv.boletos;
+  // Con boletos de niño se pregunta por separado: cada boleto lleva su propio menú
+  const asistio = inv.estado === 'asiste';
+  const ninos = inv.ninos || 0, adultos = inv.boletos - ninos;
+  const cuantos = {
+    ninos: asistio ? inv.ninos_confirmados || 0 : ninos,
+    adultos: asistio ? inv.boletos_confirmados - (inv.ninos_confirmados || 0) : adultos,
+  };
+  const grupos = ninos ? [
+    { clave: 'adultos', max: adultos, pregunta: '¿Cuántos adultos irán?', uno: 'un adulto', de: `de ${boletosTxt(adultos)} de adulto` },
+    { clave: 'ninos', max: ninos, pregunta: '¿Cuántos niños irán?', uno: 'un niño', de: `de ${boletosTxt(ninos)} de niño` },
+  ].filter((g) => g.max > 0)
+    : [{ clave: 'adultos', max: adultos, pregunta: '¿Cuántos boletos van a ocupar?', uno: 'un boleto', de: `de ${boletosTxt(adultos)}` }];
 
   root().innerHTML = `
     ${encabezadoFamilia(inv)}
@@ -286,14 +298,16 @@ function renderFormulario(inv) {
       </fieldset>
 
       ${plural ? `
-      <div class="field count" id="bloque-cuantos" ${inicialAsiste === 'si' ? '' : 'hidden'}>
-        <label id="lbl-cuantos" for="cuantos">¿Cuántos boletos van a ocupar?</label>
-        <div class="stepper" role="group" aria-labelledby="lbl-cuantos">
-          <button type="button" id="menos" aria-label="Quitar un boleto">${icon('minus')}</button>
-          <output id="cuantos" aria-live="polite">${cuantos}</output>
-          <button type="button" id="mas" aria-label="Agregar un boleto">${icon('plus')}</button>
-        </div>
-        <p class="count__of">de ${boletosTxt(inv.boletos)}</p>
+      <div class="counts" id="bloque-cuantos" ${inicialAsiste === 'si' ? '' : 'hidden'}>${grupos.map((g) => `
+        <div class="field count" data-grupo="${g.clave}">
+          <label id="lbl-${g.clave}" for="cuantos-${g.clave}">${g.pregunta}</label>
+          <div class="stepper" role="group" aria-labelledby="lbl-${g.clave}">
+            <button type="button" data-paso="-1" aria-label="Quitar ${g.uno}">${icon('minus')}</button>
+            <output id="cuantos-${g.clave}" aria-live="polite"></output>
+            <button type="button" data-paso="1" aria-label="Agregar ${g.uno}">${icon('plus')}</button>
+          </div>
+          <p class="count__of">${g.de}</p>
+        </div>`).join('')}
       </div>` : ''}
 
       <div class="field">
@@ -308,22 +322,26 @@ function renderFormulario(inv) {
 
   const form = $('form', root());
   const bloque = $('#bloque-cuantos');
-  const out = $('#cuantos');
-  const menos = $('#menos');
-  const mas = $('#mas');
   const err = $('#error');
   const msg = $('#mensaje');
   const contador = $('#contador');
 
-  const pintar = () => {
-    if (!out) return;
-    out.textContent = cuantos;
-    menos.disabled = cuantos <= 1;
-    mas.disabled = cuantos >= inv.boletos;
-  };
-  pintar();
-  menos?.addEventListener('click', () => { cuantos = Math.max(1, cuantos - 1); pintar(); });
-  mas?.addEventListener('click', () => { cuantos = Math.min(inv.boletos, cuantos + 1); pintar(); });
+  const total = () => cuantos.adultos + cuantos.ninos;
+  const pintar = () => grupos.forEach((g) => {
+    const caja = $(`[data-grupo=${g.clave}]`, bloque);
+    $('output', caja).textContent = cuantos[g.clave];
+    $('[data-paso="-1"]', caja).disabled = cuantos[g.clave] <= 0 || total() <= 1;
+    $('[data-paso="1"]', caja).disabled = cuantos[g.clave] >= g.max;
+  });
+  if (bloque) {
+    pintar();
+    bloque.addEventListener('click', (e) => {
+      const boton = e.target.closest('[data-paso]');
+      if (!boton) return;
+      cuantos[boton.closest('[data-grupo]').dataset.grupo] += Number(boton.dataset.paso);
+      pintar();
+    });
+  }
 
   const contar = () => { const n = msg.value.length; contador.textContent = n > 380 ? `${n} de 500` : ''; };
   msg.addEventListener('input', contar); contar();
@@ -350,7 +368,8 @@ function renderFormulario(inv) {
     try {
       const actualizada = await submitRsvp(slug, {
         asiste: eleccion === 'si',
-        boletos: plural ? cuantos : 1,
+        boletos: total(),
+        ninos: ninos ? cuantos.ninos : undefined,
         mensaje: msg.value,
       });
       renderRespuesta({ ...inv, ...actualizada }, { recienEnviada: true });

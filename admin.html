@@ -12,15 +12,15 @@
        admin.html) para que ningún navegador mezcle archivos viejos y nuevos. -->
   <script type="importmap">
   { "imports": {
-    "./js/config.js": "./js/config.js?v=20261212e",
-    "./js/data.js": "./js/data.js?v=20261212e",
-    "./js/icons.js": "./js/icons.js?v=20261212e",
-    "./js/ilustraciones.js": "./js/ilustraciones.js?v=20261212e",
-    "./js/mesas.js": "./js/mesas.js?v=20261212e"
+    "./js/config.js": "./js/config.js?v=20261212f",
+    "./js/data.js": "./js/data.js?v=20261212f",
+    "./js/icons.js": "./js/icons.js?v=20261212f",
+    "./js/ilustraciones.js": "./js/ilustraciones.js?v=20261212f",
+    "./js/mesas.js": "./js/mesas.js?v=20261212f"
   } }
   </script>
-  <link rel="stylesheet" href="css/base.css?v=20261212e">
-  <link rel="stylesheet" href="css/admin.css?v=20261212e">
+  <link rel="stylesheet" href="css/base.css?v=20261212f">
+  <link rel="stylesheet" href="css/admin.css?v=20261212f">
 </head>
 <body class="admin">
   <header class="topbar">
@@ -86,6 +86,8 @@
         <div><dt>Invitaciones</dt><dd id="s-inv">0</dd></div>
         <div><dt>Ya respondieron</dt><dd id="s-resp">0</dd></div>
         <div><dt>Faltan por responder</dt><dd id="s-faltan">0</dd></div>
+        <div><dt>Menús de adulto confirmados</dt><dd id="s-menu-adulto">0</dd></div>
+        <div><dt class="nino">Menús de niño confirmados</dt><dd id="s-menu-nino">0</dd></div>
         <div><dt>Boletos liberados</dt><dd id="s-liberados">0</dd></div>
       </dl>
     </section>
@@ -183,7 +185,9 @@
             <div>
               <ul class="legend mesas__leyenda">
                 <li><i class="dot dot--si"></i>Confirmado</li>
+                <li><i class="dot dot--nino"></i>Niño confirmado</li>
                 <li><i class="dot dot--apartado"></i>Sin responder</li>
+                <li><i class="dot dot--nino-pend"></i>Niño sin responder</li>
                 <li><i class="dot dot--pend"></i>Libre</li>
               </ul>
               <div class="mesas__grid" id="mesas-grid"></div>
@@ -205,15 +209,20 @@
       </label>
       <div class="fld-row">
         <label class="fld">
-          <span>Boletos</span>
+          <span>Boletos en total</span>
           <input name="boletos" type="number" inputmode="numeric" min="1" max="30" value="2" required>
           <small class="fld__err" data-err="boletos"></small>
         </label>
         <label class="fld">
-          <span>WhatsApp <em>(opcional)</em></span>
-          <input name="telefono" type="tel" inputmode="tel" placeholder="10 dígitos" autocomplete="off">
+          <span>¿Cuántos son de niño?</span>
+          <input name="ninos" type="number" inputmode="numeric" min="0" max="30" value="0">
+          <small class="fld__err" data-err="ninos"></small>
         </label>
       </div>
+      <label class="fld">
+        <span>WhatsApp <em>(opcional)</em></span>
+        <input name="telefono" type="tel" inputmode="tel" placeholder="10 dígitos" autocomplete="off">
+      </label>
       <label class="fld">
         <span>Fecha límite para confirmar <em>(opcional)</em></span>
         <input name="fecha_limite" type="date">
@@ -235,6 +244,10 @@
           <label class="fld" id="fld-confirmados">
             <span>Boletos confirmados</span>
             <input name="boletos_confirmados" type="number" inputmode="numeric" min="1" max="30">
+          </label>
+          <label class="fld" id="fld-ninos-confirmados" hidden>
+            <span>¿Cuántos confirmados son niños?</span>
+            <input name="ninos_confirmados" type="number" inputmode="numeric" min="0" max="30">
           </label>
         </div>
       </fieldset>
@@ -269,6 +282,7 @@
       <label class="fld"><span>Familia o invitado</span><select name="familia"></select></label>
       <label class="fld"><span>Mesa</span><select name="mesa"></select></label>
       <label class="fld"><span>Lugares en esta mesa</span><input name="lugares" type="number" inputmode="numeric" min="1" max="30"></label>
+      <label class="fld" id="fld-asiento-ninos" hidden><span>¿Cuántos de esos lugares son de niño?</span><input name="ninos" type="number" inputmode="numeric" min="0" max="30"></label>
       <p class="muted small" id="asiento-nota" aria-live="polite"></p>
       <p class="form-error" id="asiento-error" role="alert"></p>
       <div class="dlg__actions">
@@ -316,8 +330,8 @@
     <form method="dialog" id="form-imp">
       <h2 id="dlg-imp-t">Importar lista de invitados</h2>
       <p>Sube un archivo de Excel (.xlsx) o CSV con estas columnas en la primera fila:</p>
-      <p class="code-cols"><code>nombre</code> <code>boletos</code> <code>telefono</code></p>
-      <p class="muted small">El teléfono es opcional. Cada fila crea una invitación con su propio enlace. <button class="linklike" type="button" id="btn-plantilla">Descargar plantilla</button></p>
+      <p class="code-cols"><code>nombre</code> <code>boletos</code> <code>ninos</code> <code>telefono</code></p>
+      <p class="muted small">En boletos va el total de la familia y en ninos, cuántos de ellos son de niño. Los niños y el teléfono son opcionales. Cada fila crea una invitación con su propio enlace. <button class="linklike" type="button" id="btn-plantilla">Descargar plantilla</button></p>
       <label class="dropzone">
         <input type="file" id="archivo" accept=".xlsx,.xls,.csv">
         <span id="dz-texto">Elegir archivo</span>
@@ -338,6 +352,6 @@
 
   <div class="toasts" id="toasts" aria-live="polite"></div>
 
-  <script type="module" src="js/admin.js?v=20261212e"></script>
+  <script type="module" src="js/admin.js?v=20261212f"></script>
 </body>
 </html>
