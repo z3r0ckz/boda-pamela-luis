@@ -10,14 +10,14 @@ export const CONFIG = {
   // navegador). Cuando crees tu proyecto en supabase.com, copia aquí:
   // Project Settings -> API -> "Project URL" y "anon public key".
   supabase: {
-    url: '',
-    anonKey: '',
+    url: 'https://hiudixmwtoerftiwippj.supabase.co',
+    anonKey: 'sb_publishable_bnXsx10bWRGnBqUjr0YerQ_n0a7z4AO',
   },
 
   // URL pública del sitio (opcional). Se usa para armar los enlaces de
   // cada familia. Si la dejas vacía se calcula sola a partir de la
   // dirección donde abras el panel. Ej: 'https://tuusuario.github.io/boda-pamela-luis/'
-  urlSitio: '',
+  urlSitio: 'https://z3r0ckz.github.io/boda-pamela-luis/',
 
   // --- Los novios -----------------------------------------------------
   novia: 'Pamela',

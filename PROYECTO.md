@@ -279,7 +279,7 @@ Ambas están auto-alojadas en `assets/fonts`.
 - [ ] Número de mesa y enlace de Liverpool
 - [ ] Enlace de la lista de Amazon
 - [ ] Decidir fecha límite para confirmar
-- [ ] Crear proyecto en Supabase y pegar claves en `config.js`
-- [ ] Publicar en GitHub Pages y actualizar `urlSitio` y `og:image`
+- [x] Crear proyecto en Supabase y pegar claves en `config.js`
+- [x] Publicar en GitHub Pages y actualizar `urlSitio` y `og:image`
 - [ ] (Opcional) Foto de los novios para la invitación
 - [ ] Cargar la lista de invitados en el panel
