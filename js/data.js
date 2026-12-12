@@ -28,6 +28,17 @@ export function randomSuffix(len = 4) {
   return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
 }
 
+/** ¿Ya terminó ese día ('AAAA-MM-DD') en la Ciudad de México? */
+export function fechaPasada(fecha) {
+  return !!fecha && Date.now() > new Date(`${fecha}T23:59:59-06:00`).getTime();
+}
+
+/** '2027-03-15' -> '15 de marzo' */
+export function fechaTexto(fecha) {
+  if (!fecha) return '';
+  return new Date(`${fecha}T12:00:00-06:00`).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', timeZone: 'America/Mexico_City' });
+}
+
 export function newSlug(nombre) {
   const base = slugify(nombre) || 'invitado';
   return `${base}-${randomSuffix()}`;
@@ -162,7 +173,7 @@ export async function submitRsvp(slug, { asiste, boletos, mensaje }) {
 }
 
 function pickPublic(r) {
-  return { nombre: r.nombre, boletos: r.boletos, estado: r.estado, boletos_confirmados: r.boletos_confirmados, mensaje: r.mensaje, respondido_at: r.respondido_at };
+  return { nombre: r.nombre, boletos: r.boletos, estado: r.estado, boletos_confirmados: r.boletos_confirmados, mensaje: r.mensaje, respondido_at: r.respondido_at, fecha_limite: r.fecha_limite || null };
 }
 
 // ---------------------------------------------------------------------
@@ -210,7 +221,7 @@ export const admin = {
     }
     const sb = await client();
     const { data, error } = await sb.from('invitaciones').insert(row).select().single();
-    if (error) throw new Error(error.code === '23505' ? 'Ya existe una invitación con ese enlace.' : 'No se pudo guardar la invitación.');
+    if (error) throw new Error(FALTA_FECHA(error) || (error.code === '23505' ? 'Ya existe una invitación con ese enlace.' : 'No se pudo guardar la invitación.'));
     return data;
   },
 
@@ -223,7 +234,7 @@ export const admin = {
     }
     const sb = await client();
     const { error } = await sb.from('invitaciones').insert(rows);
-    if (error) throw new Error('No se pudo importar la lista. Revisa que cada fila tenga nombre y boletos.');
+    if (error) throw new Error(FALTA_FECHA(error) || 'No se pudo importar la lista. Revisa que cada fila tenga nombre y boletos.');
     return rows.length;
   },
 
@@ -243,7 +254,7 @@ export const admin = {
     }
     const sb = await client();
     const { data, error } = await sb.from('invitaciones').update(patch).eq('id', id).select().single();
-    if (error) throw new Error('No se pudieron guardar los cambios.');
+    if (error) throw new Error(FALTA_FECHA(error) || 'No se pudieron guardar los cambios.');
     return data;
   },
 
@@ -354,12 +365,17 @@ export const admin = {
   },
 };
 
+// La columna fecha_limite aún no existe en Supabase
+const FALTA_FECHA = (error) => (error.code === 'PGRST204' || error.code === '42703')
+  && 'Falta un paso en Supabase: ejecuta la sección "FECHA LÍMITE POR FAMILIA" de supabase/schema.sql.';
+
 function cleanRow(v) {
   const row = {};
   if ('nombre' in v) row.nombre = String(v.nombre || '').trim().slice(0, 120);
   if ('boletos' in v) row.boletos = Math.max(1, Math.min(30, parseInt(v.boletos, 10) || 1));
   if ('telefono' in v) row.telefono = String(v.telefono || '').replace(/[^\d+]/g, '').slice(0, 16);
   if ('notas' in v) row.notas = String(v.notas || '').trim().slice(0, 500);
+  if ('fecha_limite' in v) row.fecha_limite = /^\d{4}-\d\d-\d\d$/.test(v.fecha_limite) ? v.fecha_limite : null;
   return row;
 }
 

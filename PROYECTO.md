@@ -226,7 +226,9 @@ Se muestra completo en la invitación. Ajusta los horarios en `config.js` antes 
 - **Firma:** Con todo nuestro cariño, Pamela & Luis
 
 ### Fecha límite para confirmar
-15 de marzo de 2027, en `config.js` → `fechaLimiteConfirmacion`. Después de ese día el sitio ya no acepta respuestas. Con `null` no se muestra ni se aplica.
+15 de marzo de 2027, en `config.js` → `fechaLimiteConfirmacion`. Después de ese día el sitio ya no acepta respuestas, salvo de las familias que tengan su propia fecha límite (se elige al crear, importar o editar una invitación).
+
+**Segunda ronda:** después del 15 de marzo, el panel propone `fechaLimiteSegundaRonda` (5 de abril) para las invitaciones nuevas. El resumen dice a cuántas personas más se puede invitar para llenar las mesas. Con `null` no se muestra ni se aplica.
 
 ---
 

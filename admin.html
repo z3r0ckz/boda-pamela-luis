@@ -12,15 +12,15 @@
        admin.html) para que ningún navegador mezcle archivos viejos y nuevos. -->
   <script type="importmap">
   { "imports": {
-    "./js/config.js": "./js/config.js?v=20261212d",
-    "./js/data.js": "./js/data.js?v=20261212d",
-    "./js/icons.js": "./js/icons.js?v=20261212d",
-    "./js/ilustraciones.js": "./js/ilustraciones.js?v=20261212d",
-    "./js/mesas.js": "./js/mesas.js?v=20261212d"
+    "./js/config.js": "./js/config.js?v=20261212e",
+    "./js/data.js": "./js/data.js?v=20261212e",
+    "./js/icons.js": "./js/icons.js?v=20261212e",
+    "./js/ilustraciones.js": "./js/ilustraciones.js?v=20261212e",
+    "./js/mesas.js": "./js/mesas.js?v=20261212e"
   } }
   </script>
-  <link rel="stylesheet" href="css/base.css?v=20261212d">
-  <link rel="stylesheet" href="css/admin.css?v=20261212d">
+  <link rel="stylesheet" href="css/base.css?v=20261212e">
+  <link rel="stylesheet" href="css/admin.css?v=20261212e">
 </head>
 <body class="admin">
   <header class="topbar">
@@ -77,11 +77,16 @@
           <li><i class="dot dot--no"></i><span id="l-no">0</span> no asistirán</li>
           <li><i class="dot dot--pend"></i><span id="l-pend">0</span> sin responder</li>
         </ul>
+        <div class="cupo" id="cupo" hidden>
+          <p class="cupo__txt" id="cupo-txt"></p>
+          <p class="muted small" id="cupo-nota"></p>
+        </div>
       </div>
       <dl class="summary__facts">
         <div><dt>Invitaciones</dt><dd id="s-inv">0</dd></div>
         <div><dt>Ya respondieron</dt><dd id="s-resp">0</dd></div>
         <div><dt>Faltan por responder</dt><dd id="s-faltan">0</dd></div>
+        <div><dt>Boletos liberados</dt><dd id="s-liberados">0</dd></div>
       </dl>
     </section>
 
@@ -209,6 +214,12 @@
           <input name="telefono" type="tel" inputmode="tel" placeholder="10 dígitos" autocomplete="off">
         </label>
       </div>
+      <label class="fld">
+        <span>Fecha límite para confirmar <em>(opcional)</em></span>
+        <input name="fecha_limite" type="date">
+        <small class="muted" id="nota-fecha"></small>
+        <small class="fld__err" data-err="fecha_limite"></small>
+      </label>
       <fieldset class="fld-group" id="grupo-respuesta" hidden>
         <legend>Respuesta</legend>
         <p class="muted small">Úsalo si alguien te confirma por teléfono o en persona.</p>
@@ -312,6 +323,11 @@
         <span id="dz-texto">Elegir archivo</span>
       </label>
       <div id="imp-preview" class="imp-preview" hidden></div>
+      <label class="fld">
+        <span>Fecha límite para confirmar <em>(opcional)</em></span>
+        <input name="fecha_limite" type="date">
+        <small class="muted" id="nota-fecha-imp"></small>
+      </label>
       <p class="form-error" id="imp-error" role="alert"></p>
       <div class="dlg__actions">
         <button class="btn btn--quiet" type="button" data-close>Cancelar</button>
@@ -322,6 +338,6 @@
 
   <div class="toasts" id="toasts" aria-live="polite"></div>
 
-  <script type="module" src="js/admin.js?v=20261212d"></script>
+  <script type="module" src="js/admin.js?v=20261212e"></script>
 </body>
 </html>

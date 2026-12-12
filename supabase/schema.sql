@@ -77,15 +77,29 @@ create policy "admin ve su registro" on public.admins
 -- ---------------------------------------------------------------------
 --  Funciones públicas para la invitación
 -- ---------------------------------------------------------------------
-create or replace function public.obtener_invitacion(p_slug text)
-returns table (nombre text, boletos int, estado text, boletos_confirmados int, mensaje text, respondido_at timestamptz)
+
+-- =====================================================================
+--  FECHA LÍMITE POR FAMILIA (para la segunda ronda de invitaciones)
+--  Si ya habías ejecutado este archivo antes, copia y ejecuta solo desde
+--  aquí hasta "FIN DE FECHA LÍMITE". Se puede ejecutar más de una vez.
+-- =====================================================================
+alter table public.invitaciones add column if not exists fecha_limite date;
+
+drop function if exists public.obtener_invitacion(text);
+create function public.obtener_invitacion(p_slug text)
+returns table (nombre text, boletos int, estado text, boletos_confirmados int, mensaje text, respondido_at timestamptz, fecha_limite date)
 language sql stable security definer
 set search_path = public
 as $$
-  select i.nombre, i.boletos, i.estado, i.boletos_confirmados, i.mensaje, i.respondido_at
+  select i.nombre, i.boletos, i.estado, i.boletos_confirmados, i.mensaje, i.respondido_at, i.fecha_limite
   from public.invitaciones i
   where i.slug = lower(trim(p_slug));
 $$;
+revoke all on function public.obtener_invitacion(text) from public;
+grant execute on function public.obtener_invitacion(text) to anon, authenticated;
+notify pgrst, 'reload schema';
+-- ===================== FIN DE FECHA LÍMITE ===========================
+
 
 create or replace function public.responder_invitacion(
   p_slug text, p_asiste boolean, p_boletos int, p_mensaje text
@@ -118,9 +132,7 @@ begin
     from public.invitaciones i where i.id = v_inv.id;
 end $$;
 
-revoke all on function public.obtener_invitacion(text) from public;
 revoke all on function public.responder_invitacion(text, boolean, int, text) from public;
-grant execute on function public.obtener_invitacion(text) to anon, authenticated;
 grant execute on function public.responder_invitacion(text, boolean, int, text) to anon, authenticated;
 
 -- ---------------------------------------------------------------------

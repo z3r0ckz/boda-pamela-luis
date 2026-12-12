@@ -2,7 +2,7 @@
 //  Invitación: render de contenido, cuenta regresiva y confirmación
 // =====================================================================
 import { CONFIG } from './config.js';
-import { getInvitation, submitRsvp, isDemo } from './data.js';
+import { getInvitation, submitRsvp, isDemo, fechaPasada, fechaTexto } from './data.js';
 import { icon } from './icons.js';
 import { iniciarMusica } from './musica.js';
 import { ARTE, noviosCorazon, marcoOndulado, guirnalda, ramita, dibujar, observarDibujos, asomar, celebrar, corazonPath } from './ilustraciones.js';
@@ -48,10 +48,7 @@ function renderStatic() {
   $('#guirnalda').innerHTML = guirnalda();
   $('#guirnalda-programa').innerHTML = guirnalda();
   $('#ramita-eventos').innerHTML = ramita();
-  if (CONFIG.fechaLimiteConfirmacion && !fechaLimitePasada()) {
-    $('#fecha-limite').textContent = `Te pedimos confirmar a más tardar el ${fechaLimiteTexto()}.`;
-    $('#fecha-limite').hidden = false;
-  }
+  pintarFechaLimite();
   $('#arte-sobre').innerHTML = ARTE.sobre();
   $('#arte-cierre').innerHTML = ARTE.corazon();
 
@@ -183,15 +180,16 @@ function descargarCalendario() {
 const root = () => $('#rsvp');
 const boletosTxt = (n) => `${n} ${n === 1 ? 'boleto' : 'boletos'}`;
 
-function fechaLimitePasada() {
-  if (!CONFIG.fechaLimiteConfirmacion) return false;
-  const limite = new Date(`${CONFIG.fechaLimiteConfirmacion}T23:59:59-06:00`);
-  return Date.now() > limite.getTime();
-}
-function fechaLimiteTexto() {
-  if (!CONFIG.fechaLimiteConfirmacion) return '';
-  const d = new Date(`${CONFIG.fechaLimiteConfirmacion}T12:00:00-06:00`);
-  return d.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', timeZone: 'America/Mexico_City' });
+// Fecha límite general; si la familia tiene una propia, se usa esa
+let limite = CONFIG.fechaLimiteConfirmacion;
+const fechaLimitePasada = () => fechaPasada(limite);
+const fechaLimiteTexto = () => fechaTexto(limite);
+
+function pintarFechaLimite() {
+  const el = $('#fecha-limite');
+  if (!el) return;
+  el.hidden = !limite || fechaLimitePasada();
+  el.textContent = el.hidden ? '' : `Te pedimos confirmar a más tardar el ${fechaLimiteTexto()}.`;
 }
 
 function renderSinEnlace() {
@@ -370,6 +368,8 @@ async function cargarInvitacion() {
   try {
     const inv = await getInvitation(slug);
     if (!inv) { renderNoEncontrada(); return; }
+    if (inv.fecha_limite) limite = inv.fecha_limite;
+    pintarFechaLimite();
 
     $('#destinatario-nombre').textContent = inv.nombre;
     $('#destinatario').hidden = false;

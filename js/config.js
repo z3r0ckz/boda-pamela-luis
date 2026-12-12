@@ -102,6 +102,10 @@ export const CONFIG = {
   // si no quieres mostrar ni aplicar una fecha límite.
   fechaLimiteConfirmacion: '2027-03-15',
 
+  // Segunda ronda: cuando la fecha de arriba ya pasó, el panel propone esta
+  // para las invitaciones nuevas. Se puede cambiar en cada invitación.
+  fechaLimiteSegundaRonda: '2027-04-05',
+
   // Personas por mesa al agregar mesas nuevas desde el panel.
   personasPorMesa: 10,
 

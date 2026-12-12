@@ -2,7 +2,7 @@
 //  Panel de control de invitados
 // =====================================================================
 import { CONFIG } from './config.js';
-import { admin, isDemo, invitationUrl, resetDemo, slugify } from './data.js';
+import { admin, isDemo, invitationUrl, resetDemo, slugify, fechaPasada, fechaTexto } from './data.js';
 import { icon } from './icons.js';
 import { ARTE } from './ilustraciones.js';
 import { iniciarMesas, renderMesas, mesasTxt, filasMesas } from './mesas.js';
@@ -14,6 +14,16 @@ const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const boletosTxt = (n) => `${n} ${n === 1 ? 'boleto' : 'boletos'}`;
 const fmtFecha = (iso) => iso ? new Date(iso).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', timeZone: 'America/Mexico_City' }) : '';
+
+const personasTxt = (n) => `${n} ${n === 1 ? 'persona' : 'personas'}`;
+
+// Cada familia usa su propia fecha límite o, si no tiene, la general
+const limiteDe = (r) => r.fecha_limite || CONFIG.fechaLimiteConfirmacion;
+const generalPasada = () => fechaPasada(CONFIG.fechaLimiteConfirmacion);
+const fechaSugerida = () => (generalPasada() ? CONFIG.fechaLimiteSegundaRonda || '' : '');
+const notaFecha = () => (!CONFIG.fechaLimiteConfirmacion ? 'Si la dejas vacía, no habrá fecha límite.'
+  : generalPasada() ? `La fecha general (${fechaTexto(CONFIG.fechaLimiteConfirmacion)}) ya pasó: elige hasta cuándo pueden confirmar.`
+    : `Si la dejas vacía, se usa la general: ${fechaTexto(CONFIG.fechaLimiteConfirmacion)}.`);
 
 const state = { rows: [], filtro: 'todas', q: '', editando: null, borrando: null, importables: [], mesas: [], asientos: [], mesasError: '' };
 
@@ -162,9 +172,31 @@ function render() {
   $('[data-c=no_asiste]').textContent = s.porEstado.no_asiste;
   $('[data-c=pendiente]').textContent = s.porEstado.pendiente;
 
+  renderCupo(s);
   renderTabla();
   renderMensajes();
   renderMesas();
+}
+
+/** Lugares de las mesas que aún no están apartados para nadie (null si no hay mesas). */
+function lugaresDisponibles(s) {
+  if (!state.mesas.length) return null;
+  return state.mesas.reduce((n, m) => n + m.capacidad, 0) - s.si - s.pend;
+}
+
+function renderCupo(s) {
+  $('#s-liberados').textContent = s.no;
+  const n = lugaresDisponibles(s);
+  $('#cupo').hidden = n === null;
+  if (n === null) return;
+  const total = n + s.si + s.pend;
+  $('#cupo-txt').innerHTML = n > 0 ? `Puedes invitar a <strong>${personasTxt(n)} más</strong> para llenar los ${total} lugares.`
+    : n === 0 ? `Los <strong>${total} lugares</strong> ya están apartados.`
+      : `Hay <strong>${personasTxt(-n)} más</strong> que lugares. Agrega mesas antes de invitar a alguien más.`;
+  const vencidos = state.rows.filter((r) => r.estado === 'pendiente' && fechaPasada(limiteDe(r))).reduce((t, r) => t + r.boletos, 0);
+  $('#cupo-nota').textContent = vencidos
+    ? `${boletosTxt(vencidos)} ${vencidos === 1 ? 'sigue apartado' : 'siguen apartados'} para familias que no respondieron a tiempo. Márcalas como “No asistirán” para usarlos.`
+    : s.pend ? `Ya se apartaron ${boletosTxt(s.pend)} de quienes no han respondido.` : '';
 }
 
 function filtradas() {
@@ -177,10 +209,14 @@ function filtradas() {
 function badge(r) {
   if (r.estado === 'asiste') {
     const sub = r.boletos > 1 ? `<span class="badge-sub">${r.boletos_confirmados} de ${r.boletos} boletos · ${fmtFecha(r.respondido_at)}</span>` : `<span class="badge-sub">${fmtFecha(r.respondido_at)}</span>`;
-    return `<span class="badge badge--si">${icon('check')}Asistirán</span>${sub}`;
+    const libres = r.boletos - r.boletos_confirmados;
+    const liberar = libres > 0 ? `<button class="linklike badge-sub" type="button" data-accion="liberar">Liberar ${boletosTxt(libres)}</button>` : '';
+    return `<span class="badge badge--si">${icon('check')}Asistirán</span>${sub}${liberar}`;
   }
   if (r.estado === 'no_asiste') return `<span class="badge badge--no">${icon('x')}No asistirán</span><span class="badge-sub">${fmtFecha(r.respondido_at)}</span>`;
-  return '<span class="badge badge--pend">Sin responder</span>';
+  const limite = limiteDe(r);
+  const plazo = fechaPasada(limite) ? `Venció el ${fechaTexto(limite)}` : r.fecha_limite ? `Hasta el ${fechaTexto(limite)}` : '';
+  return `<span class="badge badge--pend">Sin responder</span>${plazo ? `<span class="badge-sub">${plazo}</span>` : ''}`;
 }
 
 function renderTabla() {
@@ -266,6 +302,12 @@ async function accionFila(accion, id) {
     toast(ok ? `Enlace de ${r.nombre} copiado` : 'No se pudo copiar el enlace', ok ? 'copy' : 'x');
   } else if (accion === 'whatsapp') {
     window.open(enlaceWhatsApp(r), '_blank', 'noopener');
+  } else if (accion === 'liberar') {
+    try {
+      await admin.update(r.id, { boletos: r.boletos_confirmados });
+      toast(`${r.nombre} se queda con ${boletosTxt(r.boletos_confirmados)}`);
+    } catch (e) { toast(e.message, 'x'); }
+    await cargar();
   } else if (accion === 'editar') {
     abrirDialogo(r);
   } else if (accion === 'eliminar') {
@@ -293,11 +335,14 @@ function abrirDialogo(r = null) {
     f.boletos.value = r.boletos;
     f.telefono.value = r.telefono || '';
     f.notas.value = r.notas || '';
+    f.fecha_limite.value = r.fecha_limite || '';
     f.estado.value = r.estado;
     f.boletos_confirmados.value = r.estado === 'asiste' ? r.boletos_confirmados : r.boletos;
   } else {
     f.boletos.value = 2;
+    f.fecha_limite.value = fechaSugerida();
   }
+  $('#nota-fecha').textContent = notaFecha();
   syncConfirmados();
   $('#dlg-inv').showModal();
   f.nombre.focus();
@@ -326,6 +371,8 @@ async function guardarInvitacion(e) {
   if (!nombre) marcar('nombre', 'Escribe el nombre de la familia o del invitado.');
   if (!(boletos >= 1 && boletos <= 30)) marcar('boletos', 'Usa un número entre 1 y 30.');
   const r = state.editando;
+  const fecha = f.fecha_limite.value;
+  if (!r && fechaPasada(fecha || CONFIG.fechaLimiteConfirmacion)) marcar('fecha_limite', 'Elige una fecha que no haya pasado. Si no, la familia no podrá confirmar.');
   if (r && f.estado.value === 'asiste') {
     const c = parseInt(f.boletos_confirmados.value, 10);
     if (!(c >= 1 && c <= boletos)) { valido = false; $('#inv-error').textContent = `Los boletos confirmados deben estar entre 1 y ${boletos}.`; }
@@ -336,6 +383,7 @@ async function guardarInvitacion(e) {
   btn.disabled = true;
   try {
     const valores = { nombre, boletos, telefono: f.telefono.value, notas: f.notas.value };
+    if (fecha || r?.fecha_limite) valores.fecha_limite = fecha;
     if (r) {
       if (f.estado.value !== r.estado || (f.estado.value === 'asiste' && +f.boletos_confirmados.value !== r.boletos_confirmados)) {
         Object.assign(valores, { estado: f.estado.value, boletos_confirmados: +f.boletos_confirmados.value, marcarRespondido: true });
@@ -386,6 +434,7 @@ function filasExport() {
     'Respuesta': ESTADOS[r.estado],
     'Boletos confirmados': r.estado === 'asiste' ? r.boletos_confirmados : 0,
     'Mesa': mesasTxt(r.id),
+    'Fecha límite': limiteDe(r) || '',
     'Mensaje': r.mensaje || '',
     'Teléfono': r.telefono || '',
     'Notas': r.notas || '',
@@ -401,12 +450,12 @@ async function exportarExcel() {
   try {
     const XLSX = await cargarXLSX();
     const ws = XLSX.utils.json_to_sheet(filasExport());
-    ws['!cols'] = [{ wch: 32 }, { wch: 10 }, { wch: 14 }, { wch: 12 }, { wch: 14 }, { wch: 50 }, { wch: 14 }, { wch: 28 }, { wch: 20 }, { wch: 60 }];
+    ws['!cols'] = [{ wch: 32 }, { wch: 10 }, { wch: 14 }, { wch: 12 }, { wch: 14 }, { wch: 12 }, { wch: 50 }, { wch: 14 }, { wch: 28 }, { wch: 20 }, { wch: 60 }];
     const s = calcular(state.rows);
     const resumen = XLSX.utils.aoa_to_sheet([
       ['Resumen', ''],
       ['Invitaciones', s.inv], ['Boletos asignados', s.boletos], ['Boletos confirmados', s.si],
-      ['No asistirán', s.no], ['Sin responder', s.pend], ['Fecha del reporte', new Date().toLocaleString('es-MX')],
+      ['No asistirán', s.no], ['Sin responder', s.pend], ['Lugares disponibles para invitar', lugaresDisponibles(s) ?? ''], ['Fecha del reporte', new Date().toLocaleString('es-MX')],
     ]);
     resumen['!cols'] = [{ wch: 22 }, { wch: 22 }];
     const wb = XLSX.utils.book_new();
@@ -485,7 +534,9 @@ async function leerArchivo(file) {
       return;
     }
     const total = validas.reduce((a, r) => a + r.boletos, 0);
+    const disponibles = lugaresDisponibles(calcular(state.rows));
     $('#imp-preview').innerHTML = `<strong>${validas.length} invitaciones, ${total} boletos en total.</strong>
+      ${disponibles !== null && total > disponibles ? `<p class="form-error">Son más que los ${Math.max(0, disponibles)} lugares disponibles en las mesas.</p>` : ''}
       <ul>${validas.slice(0, 6).map((r) => `<li>${esc(r.nombre)}: ${boletosTxt(r.boletos)}</li>`).join('')}${validas.length > 6 ? `<li>y ${validas.length - 6} más</li>` : ''}</ul>
       ${errores.length ? `<p class="form-error">Se omitirán las filas ${errores.slice(0, 8).join(', ')}${errores.length > 8 ? '…' : ''} porque les falta nombre o el número de boletos no es válido.</p>` : ''}`;
     $('#imp-preview').hidden = false;
@@ -498,9 +549,14 @@ async function leerArchivo(file) {
 
 async function importar() {
   const btn = $('#imp-ok');
+  const fecha = $('#form-imp').fecha_limite.value;
+  if (fechaPasada(fecha || CONFIG.fechaLimiteConfirmacion)) {
+    $('#imp-error').textContent = 'Elige una fecha límite que no haya pasado. Si no, las familias no podrán confirmar.';
+    return;
+  }
   btn.disabled = true;
   try {
-    const n = await admin.createMany(state.importables);
+    const n = await admin.createMany(fecha ? state.importables.map((x) => ({ ...x, fecha_limite: fecha })) : state.importables);
     $('#dlg-imp').close();
     toast(`${n} invitaciones importadas`, 'upload-simple');
     await cargar();
@@ -532,7 +588,8 @@ function bindEvents() {
   $('#btn-nueva').addEventListener('click', () => abrirDialogo());
   $('#btn-excel').addEventListener('click', exportarExcel);
   $('#btn-importar').addEventListener('click', () => {
-    $('#form-imp').reset(); $('#dz-texto').textContent = 'Elegir archivo'; $('#imp-preview').hidden = true;
+    $('#form-imp').reset(); $('#form-imp').fecha_limite.value = fechaSugerida(); $('#nota-fecha-imp').textContent = notaFecha();
+    $('#dz-texto').textContent = 'Elegir archivo'; $('#imp-preview').hidden = true;
     $('#imp-error').textContent = ''; $('#imp-ok').disabled = true; $('#imp-ok').textContent = 'Importar';
     $('#dlg-imp').showModal();
   });
