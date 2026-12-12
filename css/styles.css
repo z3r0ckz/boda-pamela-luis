@@ -125,8 +125,38 @@ section { padding: clamp(3.5rem, 2.75rem + 3vw, 5rem) 1.5rem; text-align: center
 @keyframes escribir { to { clip-path: inset(-10% -5% -20% 0); } }
 @keyframes aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
+/* ---------- Foto ---------- */
+.foto { padding: .5rem 1.5rem 3rem; }
+.foto__marco {
+  width: min(82vw, 22rem); margin: 0 auto; padding: 9px;
+  border: 1.5px solid var(--salvia);
+  border-radius: 50% 50% 14px 14px;
+}
+.foto img {
+  width: 100%; height: auto; aspect-ratio: 1; object-fit: cover;
+  border-radius: 50% 50% 8px 8px;
+  background: var(--salvia-clara);
+}
+
+/* ---------- Canción ---------- */
+.musica {
+  position: fixed; z-index: 30;
+  right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom));
+  display: inline-flex; align-items: center; gap: .5rem;
+  min-height: 2.75rem; padding: .45rem 1.1rem;
+  border: 1px solid var(--linea-fuerte); border-radius: var(--r-pill);
+  background: var(--blanco); color: var(--acento);
+  font: inherit; font-size: .95rem; font-weight: 400; line-height: 1.1; cursor: pointer;
+  box-shadow: var(--sombra);
+  transition: transform 160ms var(--ease-out), border-color 180ms ease;
+}
+.musica.is-compact { width: 2.75rem; padding: 0; justify-content: center; }
+.musica.is-compact span { display: none; }
+.musica:active { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) { .musica:hover { border-color: var(--acento); } }
+
 /* ---------- Cuenta regresiva ---------- */
-.countdown { padding-top: 1rem; }
+.countdown { padding-top: 1rem; padding-bottom: 2.5rem; }
 .countdown__frame {
   position: relative;
   max-width: 24rem; margin: 0 auto;
@@ -147,7 +177,11 @@ section { padding: clamp(3.5rem, 2.75rem + 3vw, 5rem) 1.5rem; text-align: center
 .countdown__label { margin-top: .35rem; color: var(--tinta-suave); font-size: .95rem; }
 .countdown__done { font-family: var(--f-script); font-size: 2.6rem; color: var(--acento); margin: 0; line-height: 1.1; }
 
+/* ---------- Guirnalda de hojas ---------- */
+.guirnalda { width: min(84vw, 22rem); margin: 0 auto; }
+
 /* ---------- Dónde y cuándo ---------- */
+.events { padding-top: 2.5rem; }
 .event { display: grid; justify-items: center; gap: .2rem; }
 .event__art { width: 120px; margin-bottom: .5rem; }
 .event h3 { margin: 0; font-family: var(--f-script); font-weight: 400; font-size: 2.3rem; line-height: 1.1; color: var(--acento); }
@@ -157,6 +191,7 @@ section { padding: clamp(3.5rem, 2.75rem + 3vw, 5rem) 1.5rem; text-align: center
 .event .btn { min-height: 2.75rem; padding: .5rem 1.4rem; font-size: 1rem; }
 
 .sprig { width: 150px; margin: 2.25rem auto; }
+.sprig--chica { width: 110px; margin: 2.25rem auto 0; }
 .events__cal { margin-top: 2.75rem; }
 
 /* ---------- Programa del día ---------- */
@@ -203,7 +238,7 @@ section { padding: clamp(3.5rem, 2.75rem + 3vw, 5rem) 1.5rem; text-align: center
 /* ---------- Perrito ---------- */
 .perrito { padding: 0 1.5rem; text-align: center; }
 .perrito__ventana {
-  width: min(78vw, 310px); margin: 0 auto;
+  width: min(40vw, 150px); margin: 0 auto;
   overflow: hidden;
   border-bottom: 2px solid var(--acento);
 }
@@ -219,6 +254,7 @@ section { padding: clamp(3.5rem, 2.75rem + 3vw, 5rem) 1.5rem; text-align: center
 }
 
 /* ---------- Regalos ---------- */
+.gifts { padding-top: 2.25rem; }
 .gifts__art { width: 104px; margin: 0 auto .5rem; }
 .gifts .script-title { margin-bottom: 1.25rem; }
 .gifts__intro { max-width: 26rem; margin: 0 auto; color: var(--tinta-suave); text-wrap: pretty; }
@@ -315,7 +351,7 @@ textarea::placeholder { color: #7A806F; }
 @media (prefers-reduced-motion: reduce) { .skeleton span { animation: none; } }
 
 /* ---------- Cierre ---------- */
-.closing { text-align: center; padding: clamp(3.5rem, 3rem + 3vw, 5rem) 1.5rem calc(3.5rem + env(safe-area-inset-bottom)); }
+.closing { text-align: center; padding: clamp(3.5rem, 3rem + 3vw, 5rem) 1.5rem calc(5.5rem + env(safe-area-inset-bottom)); }
 .closing__art { width: 130px; margin: 0 auto 1.25rem; }
 .closing__quote { max-width: 24ch; margin: 0 auto 1.75rem; font-size: 1.2rem; line-height: 1.5; text-wrap: balance; }
 .closing__sign { margin: 0; display: grid; gap: .1rem; color: var(--tinta-suave); }

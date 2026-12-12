@@ -65,6 +65,24 @@ export const CONFIG = {
     { hora: '10:00 PM', actividad: 'Pista abierta', icono: 'disco' },
   ],
 
+  // Foto de los novios, debajo del encabezado. Se recorta en cuadrado con
+  // forma de arco. OJO: img_demo.png es una imagen de muestra.
+  foto: {
+    mostrar: true,
+    archivo: 'assets/img_demo.png',
+    descripcion: 'Dos conejitos vestidos de novios',
+  },
+
+  // Canción. "inicio" es el segundo donde empieza (95 = minuto 1:35) y
+  // "volumen" va de 0 a 1. Respeta mayúsculas y minúsculas en el archivo.
+  musica: {
+    mostrar: true,
+    archivo: 'assets/Gepe.mp3',
+    inicio: 95,
+    volumen: 0.2,
+    texto: 'Escuchar nuestra canción',
+  },
+
   // Perrito con copa de vino que se asoma al bajar por la invitación.
   // Pon mostrar en false para quitarlo.
   perrito: {
@@ -82,7 +100,7 @@ export const CONFIG = {
 
   // Fecha límite para confirmar (formato 'AAAA-MM-DD'). Déjala en null
   // si no quieres mostrar ni aplicar una fecha límite.
-  fechaLimiteConfirmacion: null,
+  fechaLimiteConfirmacion: '2027-03-15',
 
   // Mensaje que se arma al compartir por WhatsApp desde el panel.
   // {familia}, {boletos} y {enlace} se reemplazan automáticamente.

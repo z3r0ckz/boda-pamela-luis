@@ -4,7 +4,8 @@
 import { CONFIG } from './config.js';
 import { getInvitation, submitRsvp, isDemo } from './data.js';
 import { icon } from './icons.js';
-import { ARTE, noviosCorazon, marcoOndulado, ramita, dibujar, observarDibujos, asomar, celebrar, corazonPath } from './ilustraciones.js';
+import { iniciarMusica } from './musica.js';
+import { ARTE, noviosCorazon, marcoOndulado, guirnalda, ramita, dibujar, observarDibujos, asomar, celebrar, corazonPath } from './ilustraciones.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -44,6 +45,7 @@ function renderStatic() {
     if (Math.abs(w - anchoPrevio) > 2) { anchoPrevio = w; marco.querySelector('svg').dataset.ready = '1'; pintarMarco(); }
   }).observe(marco);
 
+  $('#guirnalda').innerHTML = guirnalda();
   $('#ramita-eventos').innerHTML = ramita();
   $('#arte-sobre').innerHTML = ARTE.sobre();
   $('#arte-cierre').innerHTML = ARTE.corazon();
@@ -77,6 +79,15 @@ function renderStatic() {
     $('#itinerario').remove();
   }
 
+  if (CONFIG.foto?.mostrar) {
+    const img = $('#foto img');
+    img.src = CONFIG.foto.archivo;
+    img.alt = CONFIG.foto.descripcion;
+    $('#foto').hidden = false;
+  }
+
+  if (CONFIG.musica?.mostrar) iniciarMusica($('#btn-musica'), CONFIG.musica);
+
   if (CONFIG.perrito?.mostrar) {
     const perrito = $('#perrito');
     $('#arte-perrito').innerHTML = ARTE.perrito();
@@ -84,6 +95,7 @@ function renderStatic() {
     asomar(perrito);
   }
 
+  $('#ramita-regalos').innerHTML = ramita();
   $('#arte-regalo').innerHTML = ARTE.regalo();
   const { amazon } = CONFIG.regalos;
   if (amazon?.enlace) {

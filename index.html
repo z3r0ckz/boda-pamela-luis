@@ -57,6 +57,10 @@
     </header>
 
     <main>
+      <div class="foto" id="foto" hidden>
+        <div class="foto__marco"><img alt="" width="692" height="692" decoding="async"></div>
+      </div>
+
       <section class="countdown" aria-labelledby="t-faltan" data-reveal>
         <div class="countdown__frame">
           <div class="countdown__border" id="marco"></div>
@@ -70,6 +74,8 @@
           <p class="countdown__done" id="cuenta-fin" hidden></p>
         </div>
       </section>
+
+      <div class="guirnalda" id="guirnalda" aria-hidden="true"></div>
 
       <section class="events" id="lugar" aria-labelledby="t-lugar">
         <h2 id="t-lugar" class="script-title">Dónde y cuándo</h2>
@@ -88,6 +94,8 @@
         <div class="perrito__ventana" id="arte-perrito" aria-hidden="true"></div>
         <p class="perrito__frase" data-bind="perrito.frase">¡Salud!</p>
       </div>
+
+      <div class="sprig sprig--chica" id="ramita-regalos" aria-hidden="true"></div>
 
       <section class="gifts" id="regalos" aria-labelledby="t-regalos">
         <div class="gifts__art" id="arte-regalo" aria-hidden="true"></div>
@@ -112,6 +120,8 @@
       </p>
     </footer>
   </div>
+
+  <button class="musica" type="button" id="btn-musica" hidden></button>
 
   <noscript>
     <p class="noscript">Para ver tu invitación completa y confirmar tu asistencia, activa JavaScript en tu navegador.</p>

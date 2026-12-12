@@ -21,18 +21,20 @@ https://TUUSUARIO.github.io/boda-pamela-luis/?id=familia-hernandez-ruiz-k7m2
 Al abrirlo, el invitado ve:
 
 1. **Encabezado:** su nombre ("Con cariño para Familia Hernández Ruiz"), un dibujo de los novios escondidos detrás de un gran corazón que sostienen con las manos (se traza solo al cargar), con sus nombres escribiéndose a mano dentro del corazón, "¡Nos casamos!", la fecha y la frase de apertura.
-2. **Cuenta regresiva** dentro de un marco ondulado con moños (2:00 PM, hora de Ciudad de México).
-3. **Dónde y cuándo:** ceremonia (dibujo de iglesia) y recepción (dibujo de copas) con botón "Cómo llegar" (Google Maps) y botón para **agregar al calendario** (.ics con recordatorio un día antes).
-4. **Programa del día:** línea de tiempo con un dibujo por actividad y corazones que aparecen al llegar a cada hora.
-5. **Mesa de regalos:** Liverpool, Amazon y sobre, cada uno con su dibujo.
-6. **Confirma tu asistencia:**
+2. **Foto** con forma de arco (`config.js` → `foto`) y **botón de música** fijo abajo a la derecha, con volumen bajo y desde el minuto 1:35 (`config.js` → `musica`).
+3. **Cuenta regresiva** dentro de un marco ondulado con moños (2:00 PM, hora de Ciudad de México).
+4. **Dónde y cuándo:** ceremonia (dibujo de iglesia) y recepción (dibujo de copas) con botón "Cómo llegar" (Google Maps) y botón para **agregar al calendario** (.ics con recordatorio un día antes).
+5. **Programa del día:** línea de tiempo con un dibujo por actividad y corazones que aparecen al llegar a cada hora.
+6. **Perrito:** se asoma con una copa de vino al llegar a él (`config.js` → `perrito`).
+7. **Regalos:** un mensaje de agradecimiento y, cuando haya enlace, el botón de la lista de Amazon.
+8. **Confirma tu asistencia:**
    - "Esta invitación contiene **X boletos**".
    - ¿Nos acompañarán? **Sí / No**.
    - Si responde que sí, elige cuántos de sus X boletos va a usar (con botones grandes de + y −, pensados para personas mayores).
    - Mensaje opcional para los novios.
    - Al confirmar caen hojitas y corazones verdes, y se ofrece agregar el evento al calendario.
    - Puede **cambiar su respuesta** después usando el mismo enlace.
-7. **Cierre** con la frase final y la firma.
+9. **Cierre** con la frase final y la firma.
 
 Si alguien abre el sitio sin enlace personal, ve toda la invitación pero, en lugar del formulario, un aviso para usar el enlace que recibió.
 
@@ -66,6 +68,7 @@ boda-pamela-luis/
 │   ├── data.js           Conexión a Supabase + modo demo
 │   ├── app.js            Lógica de la invitación
 │   ├── admin.js          Lógica del panel
+│   ├── musica.js         Canción de fondo
 │   ├── ilustraciones.js  Dibujos de línea (SVG) y animación de trazo
 │   └── icons.js          Íconos (Phosphor Icons)
 ├── assets/
@@ -211,10 +214,9 @@ El texto del mensaje de WhatsApp se cambia en `config.js` → `mensajeWhatsApp`.
 
 Se muestra completo en la invitación. Ajusta los horarios en `config.js` antes de enviar enlaces, o pon `mostrarItinerario: false` para ocultarlo.
 
-### Mesa de regalos (por completar)
-- **Liverpool:** número de mesa y enlace pendientes → `config.js` → `regalos`
-- **Amazon:** enlace pendiente
-- **Sobre:** buzón el día del evento
+### Regalos
+- Mensaje de agradecimiento en `config.js` → `regalos.mensaje`
+- **Amazon:** enlace pendiente → `regalos.amazon.enlace`. El botón aparece solo cuando hay enlace.
 
 ### Textos
 - **Apertura:** "Dos vidas, un mismo camino; dos historias, un mismo comienzo."
@@ -222,7 +224,7 @@ Se muestra completo en la invitación. Ajusta los horarios en `config.js` antes 
 - **Firma:** Con todo nuestro cariño, Pamela & Luis
 
 ### Fecha límite para confirmar
-Opcional. En `config.js` → `fechaLimiteConfirmacion: '2027-03-15'` (por ejemplo). Con `null` no se muestra ni se aplica.
+15 de marzo de 2027, en `config.js` → `fechaLimiteConfirmacion`. Después de ese día el sitio ya no acepta respuestas. Con `null` no se muestra ni se aplica.
 
 ---
 
@@ -276,10 +278,9 @@ Ambas están auto-alojadas en `assets/fonts`.
 ## 9. Pendientes
 
 - [ ] Ajustar horarios provisionales del itinerario
-- [ ] Número de mesa y enlace de Liverpool
 - [ ] Enlace de la lista de Amazon
-- [ ] Decidir fecha límite para confirmar
+- [x] Decidir fecha límite para confirmar
 - [x] Crear proyecto en Supabase y pegar claves en `config.js`
 - [x] Publicar en GitHub Pages y actualizar `urlSitio` y `og:image`
-- [ ] (Opcional) Foto de los novios para la invitación
+- [ ] Cambiar `assets/img_demo.png` por una foto de los novios
 - [ ] Cargar la lista de invitados en el panel

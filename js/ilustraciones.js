@@ -129,7 +129,7 @@ export function corona({ r = 112, hojas = 14 } = {}) {
 
 /**
  * Novios detrás de un gran corazón: él (pantalón y zapatos) a la izquierda,
- * ella (falda del vestido y tacones) a la derecha; dos manos sostienen el
+ * ella (falda larga del vestido) a la derecha; dos manos sostienen el
  * corazón por los lados. Los nombres se escriben dentro con HTML.
  */
 export function noviosCorazon() {
@@ -160,13 +160,8 @@ export function noviosCorazon() {
       <path d="M162 196C164 250 160 300 152 338C176 348 224 348 250 334C238 296 226 250 222 196"/>
       <path d="M184 220C184 270 182 312 180 342M208 210C211 266 214 312 218 340"/>
     </g>
-    <!-- ella: piernas y tacones -->
-    <path d="M188 345L187 360M206 345L208 360"/>
-    <path d="M176 368C179 362 184 359 188 360L196 368H176M188 360L187 372"/>
-    <path d="M200 368C203 362 208 359 212 360L220 368H200M212 360L211 372"/>
-
     <!-- piso -->
-    <path d="M60 376C110 372 190 380 240 376"/>
+    <path d="M56 358C110 354 200 362 262 358"/>
   </svg>`;
 }
 
@@ -193,6 +188,31 @@ export function marcoOndulado(w = 340, h = 200) {
   return `<svg class="art art--marco" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-draw>
     <path d="${d}" vector-effect="non-scaling-stroke"/>
     ${mono(m, m, -45)}${mono(w - m, m, 45)}${mono(w - m, h - m, 135)}${mono(m, h - m, -135)}</svg>`;
+}
+
+/** Guirnalda de hojas que separa secciones: dos ramas desde un corazón. */
+export function guirnalda() {
+  const hoja = 'M0 0C4.5 -6 4.5 -17 0 -24C-4.5 -17 -4.5 -6 0 0Z';
+  const n = 8;
+  // curva de la rama (mitad derecha), de t = 0 en el centro a t = 1 en la punta
+  const P = (t) => [18 + 126 * t, 13 * Math.sin(t * Math.PI * 1.25)];
+  let tallo = '', piezas = '';
+  for (let i = 0; i <= 30; i++) {
+    const [x, y] = P(i / 30);
+    tallo += `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
+  }
+  for (let i = 0; i <= n; i++) {
+    const t = (i + 0.6) / (n + 0.6);
+    const [x, y] = P(t), [x2, y2] = P(t + 0.01);
+    const avance = Math.atan2(y2 - y, x2 - x) * 180 / Math.PI + 90;
+    const lado = i % 2 ? 1 : -1;
+    const giro = i === n ? avance : avance + 48 * lado;
+    const esc = 1.1 - 0.35 * t;
+    piezas += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${giro.toFixed(0)}) scale(${esc.toFixed(2)})"><path d="${hoja}"/><path d="M0 -3V-18"/></g>`;
+    if (i % 3 === 1) piezas += `<circle cx="${(x + 3).toFixed(1)}" cy="${(y - 9 * lado).toFixed(1)}" r="3"/>`;
+  }
+  const rama = `<path d="${tallo}"/>${piezas}`;
+  return svg('0 0 340 72', `<path d="${corazonPath(170, 35, 1)}"/><g transform="translate(170 36)">${rama}</g><g transform="translate(170 36) scale(-1 1)">${rama}</g>`, 'art--guirnalda');
 }
 
 /** Ramita de olivo horizontal pequeña. */
