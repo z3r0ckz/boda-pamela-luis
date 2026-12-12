@@ -216,7 +216,9 @@ function badge(r) {
     const liberar = libres > 0 ? `<button class="linklike badge-sub" type="button" data-accion="liberar">Liberar ${boletosTxt(libres)}</button>` : '';
     return `<span class="badge badge--si">${icon('check')}Asistirán</span>${sub}${liberar}`;
   }
-  if (r.estado === 'no_asiste') return `<span class="badge badge--no">${icon('x')}No asistirán</span><span class="badge-sub">${fmtFecha(r.respondido_at)}</span>`;
+  if (r.estado === 'no_asiste') return `<span class="badge badge--no">${icon('x')}No asistirán</span><span class="badge-sub">${fmtFecha(r.respondido_at)}</span>${r.boletos
+    ? `<button class="linklike badge-sub" type="button" data-accion="liberar">Liberar ${boletosTxt(r.boletos)}</button>`
+    : '<span class="badge-sub">Boletos liberados</span>'}`;
   const limite = limiteDe(r);
   const plazo = fechaPasada(limite) ? `Venció el ${fechaTexto(limite)}` : r.fecha_limite ? `Hasta el ${fechaTexto(limite)}` : '';
   return `<span class="badge badge--pend">Sin responder</span>${plazo ? `<span class="badge-sub">${plazo}</span>` : ''}`;
@@ -308,7 +310,7 @@ async function accionFila(accion, id) {
   } else if (accion === 'liberar') {
     try {
       await admin.update(r.id, { boletos: r.boletos_confirmados, ...('ninos' in r ? { ninos: r.ninos_confirmados } : {}) });
-      toast(`${r.nombre} se queda con ${boletosTxt(r.boletos_confirmados, r.ninos_confirmados)}`);
+      toast(r.estado === 'no_asiste' ? `Se liberaron ${boletosTxt(r.boletos, r.ninos)} de ${r.nombre}` : `${r.nombre} se queda con ${boletosTxt(r.boletos_confirmados, r.ninos_confirmados)}`);
     } catch (e) { toast(e.message, 'x'); }
     await cargar();
   } else if (accion === 'editar') {
@@ -391,7 +393,9 @@ async function guardarInvitacion(e) {
   $$('.fld__err', f).forEach((x) => (x.textContent = ''));
   $$('[aria-invalid]', f).forEach((x) => x.removeAttribute('aria-invalid'));
   if (!nombre) marcar('nombre', 'Escribe el nombre de la familia o del invitado.');
-  if (!(boletos >= 1 && boletos <= 30)) marcar('boletos', 'Usa un número entre 1 y 30.');
+  // Solo quien no asistirá puede quedarse con 0 boletos (liberados)
+  const minimo = state.editando && f.estado.value === 'no_asiste' ? 0 : 1;
+  if (!(boletos >= minimo && boletos <= 30)) marcar('boletos', `Usa un número entre ${minimo} y 30.`);
   else if (!(Number.isInteger(ninos) && ninos >= 0 && ninos <= boletos)) marcar('ninos', `Usa un número entre 0 y ${boletos}.`);
   const r = state.editando;
   const fecha = f.fecha_limite.value;

@@ -166,6 +166,7 @@ export async function submitRsvp(slug, { asiste, boletos, ninos, mensaje }) {
     const rows = demoRead();
     const row = rows.find((r) => r.slug === slug);
     if (!row) throw new Error('Esta invitación ya no existe. Pide a los novios un enlace nuevo.');
+    if (asiste && !row.boletos) throw new Error('El número de boletos no es válido para esta invitación.');
     const k = asiste ? Math.max(0, Math.min(row.ninos || 0, ninos | 0)) : 0;
     const n = asiste ? Math.max(1, k + Math.min(row.boletos - (row.ninos || 0), (boletos | 0) - k)) : 0;
     Object.assign(row, { estado: asiste ? 'asiste' : 'no_asiste', boletos_confirmados: n, ninos_confirmados: k, mensaje, respondido_at: nowIso(), updated_at: nowIso() });
@@ -266,7 +267,9 @@ export const admin = {
     }
     const sb = await client();
     const { data, error } = await sb.from('invitaciones').update(patch).eq('id', id).select().single();
-    if (error) throw new Error(FALTA_SQL(error) || 'No se pudieron guardar los cambios.');
+    if (error) throw new Error(FALTA_SQL(error) || (error.code === '23514' && patch.boletos === 0
+      ? 'No se pudieron liberar. Si la familia sigue como “No asistirán”, ejecuta la sección "LIBERAR BOLETOS" de supabase/schema.sql.'
+      : 'No se pudieron guardar los cambios.'));
     return data;
   },
 
@@ -385,7 +388,7 @@ const FALTA_SQL = (error) => (error.code === 'PGRST204' || error.code === '42703
 function cleanRow(v) {
   const row = {};
   if ('nombre' in v) row.nombre = String(v.nombre || '').trim().slice(0, 120);
-  if ('boletos' in v) row.boletos = Math.max(1, Math.min(30, parseInt(v.boletos, 10) || 1));
+  if ('boletos' in v) row.boletos = Number(v.boletos) === 0 ? 0 : Math.max(1, Math.min(30, parseInt(v.boletos, 10) || 1)); // 0: boletos liberados
   if ('ninos' in v) row.ninos = Math.max(0, Math.min(row.boletos ?? 30, parseInt(v.ninos, 10) || 0));
   if ('telefono' in v) row.telefono = String(v.telefono || '').replace(/[^\d+]/g, '').slice(0, 16);
   if ('notas' in v) row.notas = String(v.notas || '').trim().slice(0, 500);

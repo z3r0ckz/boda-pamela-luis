@@ -50,6 +50,7 @@ Solo para los novios (requiere correo y contraseña):
 - **Descargar Excel** con dos hojas: lista completa con enlaces y resumen.
 - **Tiempo real:** cuando una familia confirma, el panel se actualiza solo y muestra un aviso.
 - **Mesas** (pestaña aparte, los invitados no la ven): 27 mesas de 10, con filtros de vacías, con lugar y llenas. Permite sentar, mover o repartir familias, cambiar la capacidad, y agregar o quitar mesas. Cuentan los boletos confirmados; si la familia aún no responde, se apartan todos sus boletos. Los niños se ven con una bolita azul (azul claro si la familia aún no responde).
+- **Liberar boletos:** en las familias que no asistirán o que confirmaron menos boletos. Quita los boletos que no usarán para que ya no puedan recuperarlos desde su enlace. Si cambian de planes, se les devuelven en Editar.
 - **Boletos de niño:** van incluidos en el total de la familia y llevan otro menú. Un adulto no puede usar un boleto de niño; si una familia quiere ese cambio, se ajusta en Editar.
 - **Mensajes para ustedes:** todos los mensajes que dejaron los invitados.
 

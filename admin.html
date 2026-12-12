@@ -12,15 +12,15 @@
        admin.html) para que ningún navegador mezcle archivos viejos y nuevos. -->
   <script type="importmap">
   { "imports": {
-    "./js/config.js": "./js/config.js?v=20261212f",
-    "./js/data.js": "./js/data.js?v=20261212f",
-    "./js/icons.js": "./js/icons.js?v=20261212f",
-    "./js/ilustraciones.js": "./js/ilustraciones.js?v=20261212f",
-    "./js/mesas.js": "./js/mesas.js?v=20261212f"
+    "./js/config.js": "./js/config.js?v=20261212g",
+    "./js/data.js": "./js/data.js?v=20261212g",
+    "./js/icons.js": "./js/icons.js?v=20261212g",
+    "./js/ilustraciones.js": "./js/ilustraciones.js?v=20261212g",
+    "./js/mesas.js": "./js/mesas.js?v=20261212g"
   } }
   </script>
-  <link rel="stylesheet" href="css/base.css?v=20261212f">
-  <link rel="stylesheet" href="css/admin.css?v=20261212f">
+  <link rel="stylesheet" href="css/base.css?v=20261212g">
+  <link rel="stylesheet" href="css/admin.css?v=20261212g">
 </head>
 <body class="admin">
   <header class="topbar">
@@ -88,7 +88,7 @@
         <div><dt>Faltan por responder</dt><dd id="s-faltan">0</dd></div>
         <div><dt>Menús de adulto confirmados</dt><dd id="s-menu-adulto">0</dd></div>
         <div><dt class="nino">Menús de niño confirmados</dt><dd id="s-menu-nino">0</dd></div>
-        <div><dt>Boletos liberados</dt><dd id="s-liberados">0</dd></div>
+        <div><dt>Boletos por liberar</dt><dd id="s-liberados">0</dd></div>
       </dl>
     </section>
 
@@ -210,7 +210,7 @@
       <div class="fld-row">
         <label class="fld">
           <span>Boletos en total</span>
-          <input name="boletos" type="number" inputmode="numeric" min="1" max="30" value="2" required>
+          <input name="boletos" type="number" inputmode="numeric" min="0" max="30" value="2" required>
           <small class="fld__err" data-err="boletos"></small>
         </label>
         <label class="fld">
@@ -352,6 +352,6 @@
 
   <div class="toasts" id="toasts" aria-live="polite"></div>
 
-  <script type="module" src="js/admin.js?v=20261212f"></script>
+  <script type="module" src="js/admin.js?v=20261212g"></script>
 </body>
 </html>

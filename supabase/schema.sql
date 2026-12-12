@@ -260,6 +260,18 @@ grant execute on function public.responder_invitacion(text, boolean, int, text, 
 notify pgrst, 'reload schema';
 -- ===================== FIN DE BOLETOS DE NIÑO ========================
 
+-- =====================================================================
+--  LIBERAR BOLETOS DE QUIENES NO ASISTIRÁN
+--  Si ya habías ejecutado este archivo antes, copia y ejecuta solo desde
+--  aquí hasta "FIN DE LIBERAR BOLETOS". Se puede ejecutar más de una vez.
+--  Solo quien avisó que no asistirá puede quedarse con 0 boletos.
+-- =====================================================================
+alter table public.invitaciones drop constraint if exists invitaciones_boletos_check;
+alter table public.invitaciones add constraint invitaciones_boletos_check check (
+  boletos between 1 and 30 or (boletos = 0 and estado = 'no_asiste')
+);
+-- ===================== FIN DE LIBERAR BOLETOS ========================
+
 -- ---------------------------------------------------------------------
 --  ¡IMPORTANTE! Cambia este correo por el que usarás para entrar al panel.
 --  Puedes agregar más de uno (por ejemplo, el de Pamela y el de Luis).

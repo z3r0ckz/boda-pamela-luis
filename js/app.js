@@ -226,7 +226,7 @@ function encabezadoFamilia(inv) {
   return `
     <p class="rsvp__lead">
       <span class="rsvp__family">${esc(inv.nombre)}</span>
-      <span class="rsvp__tickets">${icon('users')}Esta invitación contiene <strong>${boletosTxt(inv.boletos)}</strong></span>
+      ${inv.boletos ? `<span class="rsvp__tickets">${icon('users')}Esta invitación contiene <strong>${boletosTxt(inv.boletos)}</strong></span>` : ''}
       ${inv.ninos ? `<span class="rsvp__detalle">${detalleNinos(inv.boletos, inv.ninos)}</span>` : ''}
     </p>`;
 }
@@ -242,7 +242,7 @@ function renderRespuesta(inv, { recienEnviada = false } = {}) {
       : 'Reservamos tu lugar. Te esperamos el 17 de abril.';
   } else {
     titulo = recienEnviada ? 'Gracias por avisarnos' : 'Nos avisaste que no podrás venir';
-    texto = plural ? 'Los vamos a extrañar. Gracias por acompañarnos desde lejos.' : 'Te vamos a extrañar. Gracias por acompañarnos desde lejos.';
+    texto = !inv.boletos ? 'Gracias por acompañarnos desde lejos. Si cambian los planes, escríbenos.' : plural ? 'Los vamos a extrañar. Gracias por acompañarnos desde lejos.' : 'Te vamos a extrañar. Gracias por acompañarnos desde lejos.';
   }
   root().innerHTML = `
     ${encabezadoFamilia(inv)}
@@ -253,9 +253,9 @@ function renderRespuesta(inv, { recienEnviada = false } = {}) {
       ${inv.mensaje ? `<p class="quote">“${esc(inv.mensaje)}”</p>` : ''}
       <div class="actions">
         ${inv.estado === 'asiste' ? `<button class="btn btn--ghost" type="button" id="r-cal">${icon('calendar-plus')}Agregar al calendario</button>` : ''}
-        ${cerrado ? '' : '<button class="btn btn--quiet" type="button" id="r-cambiar">Cambiar mi respuesta</button>'}
+        ${cerrado || !inv.boletos ? '' : '<button class="btn btn--quiet" type="button" id="r-cambiar">Cambiar mi respuesta</button>'}
       </div>
-      ${cerrado ? `<p class="quote">La fecha para confirmar terminó el ${fechaLimiteTexto()}. Si necesitas cambiar algo, escríbenos.</p>` : ''}
+      ${cerrado && inv.boletos ? `<p class="quote">La fecha para confirmar terminó el ${fechaLimiteTexto()}. Si necesitas cambiar algo, escríbenos.</p>` : ''}
     </div>`;
   $('#r-cal')?.addEventListener('click', descargarCalendario);
   const sello = $('.seal svg', root());
