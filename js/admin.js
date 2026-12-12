@@ -5,6 +5,7 @@ import { CONFIG } from './config.js';
 import { admin, isDemo, invitationUrl, resetDemo, slugify } from './data.js';
 import { icon } from './icons.js';
 import { ARTE } from './ilustraciones.js';
+import { iniciarMesas, renderMesas, mesasTxt, filasMesas } from './mesas.js';
 
 const XLSX_CDN = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
 
@@ -14,7 +15,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const boletosTxt = (n) => `${n} ${n === 1 ? 'boleto' : 'boletos'}`;
 const fmtFecha = (iso) => iso ? new Date(iso).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', timeZone: 'America/Mexico_City' }) : '';
 
-const state = { rows: [], filtro: 'todas', q: '', editando: null, borrando: null, importables: [] };
+const state = { rows: [], filtro: 'todas', q: '', editando: null, borrando: null, importables: [], mesas: [], asientos: [], mesasError: '' };
 
 // ---------------------------------------------------------------------
 //  Avisos
@@ -43,6 +44,9 @@ async function init() {
     $('#demo-note').hidden = false;
   }
   bindEvents();
+  iniciarMesas({ state, toast, recargar: () => cargar() });
+  mostrarPestana();
+  window.addEventListener('hashchange', mostrarPestana);
 
   try {
     const session = await admin.getSession();
@@ -50,6 +54,16 @@ async function init() {
   } catch (e) {
     mostrarLogin(e.message);
   }
+}
+
+// Pestañas del panel: #invitados y #mesas
+function mostrarPestana() {
+  const activa = location.hash === '#mesas' ? 'mesas' : 'invitados';
+  $('#tab-invitados').hidden = activa !== 'invitados';
+  $('#tab-mesas').hidden = activa !== 'mesas';
+  $$('[data-tab]').forEach((a) => {
+    if (a.dataset.tab === activa) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
 }
 
 function mostrarLogin(msg) {
@@ -74,7 +88,14 @@ async function mostrarPanel() {
 async function cargar({ silencioso = false } = {}) {
   try {
     const anteriores = state.rows;
-    state.rows = await admin.list();
+    const [rows, acomodo] = await Promise.all([
+      admin.list(),
+      admin.listMesas().catch((e) => ({ mesas: [], asientos: [], error: e.message })),
+    ]);
+    state.rows = rows;
+    state.mesas = acomodo.mesas;
+    state.asientos = acomodo.asientos;
+    state.mesasError = acomodo.error || '';
     if (silencioso) avisarCambios(anteriores, state.rows);
     render();
   } catch (e) {
@@ -143,6 +164,7 @@ function render() {
 
   renderTabla();
   renderMensajes();
+  renderMesas();
 }
 
 function filtradas() {
@@ -178,7 +200,7 @@ function renderTabla() {
   tbody.innerHTML = rows.map((r) => `
     <tr data-id="${esc(r.id)}" class="${state.resaltar?.has(r.id) ? 'is-new' : ''}">
       <td class="cell-name"><strong>${esc(r.nombre)}</strong>${r.notas ? `<small>${esc(r.notas)}</small>` : ''}</td>
-      <td class="cell-tickets num">${boletosTxt(r.boletos)}</td>
+      <td class="cell-tickets num">${boletosTxt(r.boletos)}${mesasTxt(r.id) ? `<small>${mesasTxt(r.id)}</small>` : ''}</td>
       <td class="cell-status">${badge(r)}</td>
       <td class="cell-msg">${r.mensaje ? `<p title="${esc(r.mensaje)}">“${esc(r.mensaje)}”</p>` : ''}</td>
       <td class="cell-actions">
@@ -363,6 +385,7 @@ function filasExport() {
     'Boletos asignados': r.boletos,
     'Respuesta': ESTADOS[r.estado],
     'Boletos confirmados': r.estado === 'asiste' ? r.boletos_confirmados : 0,
+    'Mesa': mesasTxt(r.id),
     'Mensaje': r.mensaje || '',
     'Teléfono': r.telefono || '',
     'Notas': r.notas || '',
@@ -378,7 +401,7 @@ async function exportarExcel() {
   try {
     const XLSX = await cargarXLSX();
     const ws = XLSX.utils.json_to_sheet(filasExport());
-    ws['!cols'] = [{ wch: 32 }, { wch: 10 }, { wch: 14 }, { wch: 12 }, { wch: 50 }, { wch: 14 }, { wch: 28 }, { wch: 20 }, { wch: 60 }];
+    ws['!cols'] = [{ wch: 32 }, { wch: 10 }, { wch: 14 }, { wch: 12 }, { wch: 14 }, { wch: 50 }, { wch: 14 }, { wch: 28 }, { wch: 20 }, { wch: 60 }];
     const s = calcular(state.rows);
     const resumen = XLSX.utils.aoa_to_sheet([
       ['Resumen', ''],
@@ -388,6 +411,11 @@ async function exportarExcel() {
     resumen['!cols'] = [{ wch: 22 }, { wch: 22 }];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Invitados');
+    if (state.mesas.length) {
+      const mesas = XLSX.utils.json_to_sheet(filasMesas());
+      mesas['!cols'] = [{ wch: 8 }, { wch: 24 }, { wch: 10 }, { wch: 10 }, { wch: 8 }, { wch: 32 }, { wch: 9 }];
+      XLSX.utils.book_append_sheet(wb, mesas, 'Mesas');
+    }
     XLSX.utils.book_append_sheet(wb, resumen, 'Resumen');
     XLSX.writeFile(wb, `invitados-boda-${fecha}.xlsx`);
     toast('Excel descargado', 'download-simple');

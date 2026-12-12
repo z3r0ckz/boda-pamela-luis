@@ -12,14 +12,15 @@
        admin.html) para que ningún navegador mezcle archivos viejos y nuevos. -->
   <script type="importmap">
   { "imports": {
-    "./js/config.js": "./js/config.js?v=20261212c",
-    "./js/data.js": "./js/data.js?v=20261212c",
-    "./js/icons.js": "./js/icons.js?v=20261212c",
-    "./js/ilustraciones.js": "./js/ilustraciones.js?v=20261212c"
+    "./js/config.js": "./js/config.js?v=20261212d",
+    "./js/data.js": "./js/data.js?v=20261212d",
+    "./js/icons.js": "./js/icons.js?v=20261212d",
+    "./js/ilustraciones.js": "./js/ilustraciones.js?v=20261212d",
+    "./js/mesas.js": "./js/mesas.js?v=20261212d"
   } }
   </script>
-  <link rel="stylesheet" href="css/base.css?v=20261212c">
-  <link rel="stylesheet" href="css/admin.css?v=20261212c">
+  <link rel="stylesheet" href="css/base.css?v=20261212d">
+  <link rel="stylesheet" href="css/admin.css?v=20261212d">
 </head>
 <body class="admin">
   <header class="topbar">
@@ -56,6 +57,12 @@
       <button class="btn btn--quiet" type="button" id="btn-reset-demo">Restaurar datos de ejemplo</button>
     </div>
 
+    <nav class="tabs" aria-label="Secciones del panel">
+      <a href="#invitados" data-tab="invitados">Invitados</a>
+      <a href="#mesas" data-tab="mesas">Mesas</a>
+    </nav>
+
+    <div class="tabpanel" id="tab-invitados">
     <section class="summary" aria-labelledby="t-resumen">
       <h1 id="t-resumen" class="visually-hidden">Resumen</h1>
       <div class="summary__main">
@@ -123,6 +130,63 @@
       <h2 id="t-mensajes">Mensajes para ustedes</h2>
       <div id="mensajes" class="messages__grid"></div>
     </section>
+    </div>
+
+    <!-- Mesas (control interno) -->
+    <div class="tabpanel" id="tab-mesas" hidden>
+      <h1 class="visually-hidden">Mesas</h1>
+      <div class="table-wrap empty" id="mesas-error" hidden></div>
+      <div class="tabpanel" id="mesas-contenido">
+        <section class="summary" aria-label="Resumen de mesas">
+          <div class="summary__main">
+            <p class="summary__big"><span class="summary__num" id="ms-usados">0</span> <span class="summary__of">de <span id="ms-total">0</span> lugares asignados</span></p>
+            <div class="meter" aria-hidden="true"><span class="meter__fill" id="ms-barra"></span></div>
+            <p class="form-error mesas__aviso" id="ms-aviso"></p>
+          </div>
+          <dl class="summary__facts">
+            <div><dt>Mesas</dt><dd id="ms-mesas">0</dd></div>
+            <div><dt>Mesas vacías</dt><dd id="ms-vacias">0</dd></div>
+            <div><dt>Lugares libres</dt><dd id="ms-libres">0</dd></div>
+            <div><dt>Personas sin mesa</dt><dd id="ms-sin">0</dd></div>
+          </dl>
+        </section>
+
+        <section class="list" aria-labelledby="t-mesas">
+          <div class="list__head">
+            <h2 id="t-mesas">Acomodo</h2>
+            <div class="list__actions"><button class="btn btn--primary btn--sm" type="button" id="btn-mesas"></button></div>
+          </div>
+          <div class="toolbar">
+            <label class="search">
+              <span class="visually-hidden">Buscar familia o mesa</span>
+              <span id="ico-buscar-mesas" aria-hidden="true"></span>
+              <input type="search" id="buscar-mesas" placeholder="Buscar familia o mesa" autocomplete="off">
+            </label>
+            <div class="segmented" role="group" aria-label="Filtrar mesas" id="filtros-mesas">
+              <button type="button" aria-pressed="true" data-m="todas">Todas <span data-mc="todas"></span></button>
+              <button type="button" aria-pressed="false" data-m="vacias">Vacías <span data-mc="vacias"></span></button>
+              <button type="button" aria-pressed="false" data-m="lugar">Con lugar <span data-mc="lugar"></span></button>
+              <button type="button" aria-pressed="false" data-m="llenas">Llenas <span data-mc="llenas"></span></button>
+            </div>
+          </div>
+          <div class="acomodo">
+            <aside class="sin" aria-labelledby="t-sin">
+              <h3 id="t-sin">Sin mesa</h3>
+              <p class="muted small">Toca una familia para sentarla.</p>
+              <ul id="sin-mesa"></ul>
+            </aside>
+            <div>
+              <ul class="legend mesas__leyenda">
+                <li><i class="dot dot--si"></i>Confirmado</li>
+                <li><i class="dot dot--apartado"></i>Sin responder</li>
+                <li><i class="dot dot--pend"></i>Libre</li>
+              </ul>
+              <div class="mesas__grid" id="mesas-grid"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
   </main>
 
   <!-- Diálogo: crear / editar invitación -->
@@ -165,7 +229,7 @@
       </fieldset>
       <label class="fld">
         <span>Notas internas <em>(solo ustedes las ven)</em></span>
-        <textarea name="notas" rows="2" maxlength="500" placeholder="Ej. mesa 4, amigos de la universidad"></textarea>
+        <textarea name="notas" rows="2" maxlength="500" placeholder="Ej. amigos de la universidad, una persona es vegetariana"></textarea>
       </label>
       <p class="form-error" id="inv-error" role="alert"></p>
       <div class="dlg__actions">
@@ -183,6 +247,55 @@
       <div class="dlg__actions">
         <button class="btn btn--quiet" type="button" data-close>Cancelar</button>
         <button class="btn btn--danger" type="button" id="del-ok">Eliminar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Diálogo: sentar a una familia -->
+  <dialog class="dlg" id="dlg-asiento" aria-labelledby="dlg-asiento-t">
+    <form method="dialog" id="form-asiento" novalidate>
+      <h2 id="dlg-asiento-t">Sentar invitados</h2>
+      <label class="fld"><span>Familia o invitado</span><select name="familia"></select></label>
+      <label class="fld"><span>Mesa</span><select name="mesa"></select></label>
+      <label class="fld"><span>Lugares en esta mesa</span><input name="lugares" type="number" inputmode="numeric" min="1" max="30"></label>
+      <p class="muted small" id="asiento-nota" aria-live="polite"></p>
+      <p class="form-error" id="asiento-error" role="alert"></p>
+      <div class="dlg__actions">
+        <button class="btn btn--quiet dlg__izq" type="button" id="asiento-quitar">Quitar de la mesa</button>
+        <button class="btn btn--quiet" type="button" data-close>Cancelar</button>
+        <button class="btn btn--primary" type="submit" id="asiento-ok">Sentar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Diálogo: agregar mesas -->
+  <dialog class="dlg dlg--sm" id="dlg-mesas" aria-labelledby="dlg-mesas-t">
+    <form method="dialog" id="form-mesas" novalidate>
+      <h2 id="dlg-mesas-t">Agregar mesas</h2>
+      <div class="fld-row">
+        <label class="fld"><span>Cuántas mesas</span><input name="cantidad" type="number" inputmode="numeric" min="1" max="50"></label>
+        <label class="fld"><span>Personas por mesa</span><input name="capacidad" type="number" inputmode="numeric" min="1" max="50"></label>
+      </div>
+      <p class="muted small" id="mesas-nota" aria-live="polite"></p>
+      <p class="form-error" id="mesas-form-error" role="alert"></p>
+      <div class="dlg__actions">
+        <button class="btn btn--quiet" type="button" data-close>Cancelar</button>
+        <button class="btn btn--primary" type="submit" id="mesas-ok">Agregar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Diálogo: editar mesa -->
+  <dialog class="dlg" id="dlg-mesa" aria-labelledby="dlg-mesa-t">
+    <form method="dialog" id="form-mesa" novalidate>
+      <h2 id="dlg-mesa-t">Mesa</h2>
+      <label class="fld"><span>Nombre <em>(opcional)</em></span><input name="nombre" maxlength="60" placeholder="Ej. Familia de la novia" autocomplete="off"></label>
+      <label class="fld"><span>Personas que caben</span><input name="capacidad" type="number" inputmode="numeric" min="1" max="50"></label>
+      <p class="form-error" id="mesa-error" role="alert"></p>
+      <div class="dlg__actions">
+        <button class="btn btn--quiet dlg__izq" type="button" id="mesa-quitar">Quitar mesa</button>
+        <button class="btn btn--quiet" type="button" data-close>Cancelar</button>
+        <button class="btn btn--primary" type="submit" id="mesa-ok">Guardar cambios</button>
       </div>
     </form>
   </dialog>
@@ -209,6 +322,6 @@
 
   <div class="toasts" id="toasts" aria-live="polite"></div>
 
-  <script type="module" src="js/admin.js?v=20261212c"></script>
+  <script type="module" src="js/admin.js?v=20261212d"></script>
 </body>
 </html>

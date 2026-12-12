@@ -136,6 +136,95 @@ begin
   end if;
 end $$;
 
+-- =====================================================================
+--  MESAS (control interno: los invitados no ven nada de esto)
+--  Si ya habías ejecutado este archivo antes, copia y ejecuta solo desde
+--  aquí hasta "FIN DE MESAS". Se puede ejecutar más de una vez.
+-- =====================================================================
+create table if not exists public.mesas (
+  id         uuid primary key default gen_random_uuid(),
+  numero     int  not null unique check (numero between 1 and 500),
+  nombre     text check (nombre is null or char_length(nombre) <= 60),
+  capacidad  int  not null default 10 check (capacidad between 1 and 50),
+  created_at timestamptz not null default now()
+);
+
+-- Cuántos lugares ocupa cada familia en cada mesa (puede repartirse en varias)
+create table if not exists public.asientos (
+  mesa_id       uuid not null references public.mesas(id) on delete cascade,
+  invitacion_id uuid not null references public.invitaciones(id) on delete cascade,
+  lugares       int  not null check (lugares between 1 and 30),
+  primary key (mesa_id, invitacion_id)
+);
+create index if not exists asientos_invitacion on public.asientos (invitacion_id);
+
+alter table public.mesas    enable row level security;
+alter table public.asientos enable row level security;
+revoke all on public.mesas, public.asientos from anon;
+grant select, insert, update, delete on public.mesas, public.asientos to authenticated;
+
+drop policy if exists "admins gestionan mesas" on public.mesas;
+create policy "admins gestionan mesas" on public.mesas
+  for all to authenticated
+  using (public.es_admin()) with check (public.es_admin());
+
+drop policy if exists "admins gestionan asientos" on public.asientos;
+create policy "admins gestionan asientos" on public.asientos
+  for all to authenticated
+  using (public.es_admin()) with check (public.es_admin());
+
+-- Nunca más personas que lugares, aunque dos personas editen a la vez
+create or replace function public.validar_asiento()
+returns trigger language plpgsql set search_path = public as $$
+declare
+  v_capacidad int;
+  v_ocupados  int;
+begin
+  select m.capacidad into v_capacidad from public.mesas m where m.id = new.mesa_id for update;
+  select coalesce(sum(a.lugares), 0) into v_ocupados from public.asientos a
+    where a.mesa_id = new.mesa_id and a.invitacion_id <> new.invitacion_id;
+  if v_ocupados + new.lugares > v_capacidad then
+    raise exception 'mesa sin cupo' using errcode = '23514';
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists asientos_cupo on public.asientos;
+create trigger asientos_cupo before insert or update on public.asientos
+  for each row execute function public.validar_asiento();
+
+create or replace function public.validar_capacidad()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if new.capacidad < (select coalesce(sum(a.lugares), 0) from public.asientos a where a.mesa_id = new.id) then
+    raise exception 'mesa sin cupo' using errcode = '23514';
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists mesas_capacidad on public.mesas;
+create trigger mesas_capacidad before update of capacidad on public.mesas
+  for each row execute function public.validar_capacidad();
+
+-- Las 27 mesas iniciales, de 10 personas (solo si aún no hay ninguna)
+insert into public.mesas (numero)
+select n from generate_series(1, 27) as n
+where not exists (select 1 from public.mesas);
+
+do $$
+declare t text;
+begin
+  foreach t in array array['mesas', 'asientos'] loop
+    if not exists (
+      select 1 from pg_publication_tables
+      where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t
+    ) then
+      execute format('alter publication supabase_realtime add table public.%I', t);
+    end if;
+  end loop;
+end $$;
+-- ========================== FIN DE MESAS =============================
+
 -- ---------------------------------------------------------------------
 --  ¡IMPORTANTE! Cambia este correo por el que usarás para entrar al panel.
 --  Puedes agregar más de uno (por ejemplo, el de Pamela y el de Luis).

@@ -6,6 +6,7 @@ import { CONFIG } from './config.js';
 
 const SUPABASE_CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
 const DEMO_KEY = 'boda-pamela-luis-demo-v1';
+const DEMO_MESAS_KEY = 'boda-pamela-luis-demo-mesas-v1';
 
 export const isDemo = !(CONFIG.supabase.url && CONFIG.supabase.anonKey);
 
@@ -90,10 +91,32 @@ function demoWrite(rows) {
   try { demoChannel?.postMessage('changed'); } catch { /* sin canal */ }
 }
 
+// Mesas del modo demo: 27 de 10 personas, con algunas familias ya sentadas
+function demoMesasRead() {
+  try {
+    const raw = localStorage.getItem(DEMO_MESAS_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch { /* almacenamiento no disponible */ }
+  const datos = {
+    mesas: Array.from({ length: 27 }, (_, i) => ({ id: `mesa-${i + 1}`, numero: i + 1, nombre: i === 0 ? 'Familia de la novia' : null, capacidad: 10 })),
+    asientos: [
+      { mesa_id: 'mesa-1', invitacion_id: 'demo-1', lugares: 4 },
+      { mesa_id: 'mesa-1', invitacion_id: 'demo-3', lugares: 1 },
+    ],
+  };
+  demoMesasWrite(datos);
+  return datos;
+}
+
+function demoMesasWrite(datos) {
+  try { localStorage.setItem(DEMO_MESAS_KEY, JSON.stringify(datos)); } catch { /* sin almacenamiento */ }
+  try { demoChannel?.postMessage('changed'); } catch { /* sin canal */ }
+}
+
 const demoChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('boda-demo') : null;
 
 export function resetDemo() {
-  try { localStorage.removeItem(DEMO_KEY); } catch { /* nada */ }
+  try { localStorage.removeItem(DEMO_KEY); localStorage.removeItem(DEMO_MESAS_KEY); } catch { /* nada */ }
   demoRead();
   try { demoChannel?.postMessage('changed'); } catch { /* nada */ }
 }
@@ -225,10 +248,88 @@ export const admin = {
   },
 
   async remove(id) {
-    if (isDemo) { demoWrite(demoRead().filter((r) => r.id !== id)); return; }
+    if (isDemo) {
+      demoWrite(demoRead().filter((r) => r.id !== id));
+      const d = demoMesasRead();
+      d.asientos = d.asientos.filter((a) => a.invitacion_id !== id);
+      demoMesasWrite(d);
+      return;
+    }
     const sb = await client();
     const { error } = await sb.from('invitaciones').delete().eq('id', id);
     if (error) throw new Error('No se pudo eliminar la invitación.');
+  },
+
+  // --- Mesas (solo control interno) ---
+  async listMesas() {
+    if (isDemo) { const d = demoMesasRead(); return { mesas: d.mesas.slice().sort(byNumero), asientos: d.asientos }; }
+    const sb = await client();
+    const [m, a] = await Promise.all([
+      sb.from('mesas').select('id, numero, nombre, capacidad').order('numero'),
+      sb.from('asientos').select('mesa_id, invitacion_id, lugares'),
+    ]);
+    const error = m.error || a.error;
+    if (error) {
+      const faltaSql = ['PGRST205', '42P01'].includes(error.code);
+      throw Object.assign(new Error(faltaSql
+        ? 'Falta crear las mesas en Supabase. Ejecuta la sección "MESAS" de supabase/schema.sql en el SQL Editor y recarga esta página.'
+        : 'No se pudieron cargar las mesas. Revisa tu conexión e intenta de nuevo.'), { faltaSql });
+    }
+    return { mesas: m.data, asientos: a.data };
+  },
+
+  async createMesas(lista) {
+    const rows = lista.map((m) => cleanMesa(m));
+    if (isDemo) {
+      const d = demoMesasRead();
+      rows.forEach((r) => d.mesas.push({ id: `mesa-${Date.now()}-${r.numero}`, nombre: null, ...r }));
+      demoMesasWrite(d); return;
+    }
+    const sb = await client();
+    const { error } = await sb.from('mesas').insert(rows);
+    if (error) throw new Error(error.code === '23505' ? 'Alguien más acaba de agregar mesas. Intenta de nuevo.' : 'No se pudieron agregar las mesas.');
+  },
+
+  async updateMesa(id, values) {
+    const patch = cleanMesa(values);
+    if (isDemo) {
+      const d = demoMesasRead();
+      if ('capacidad' in patch && patch.capacidad < ocupadosDemo(d, id)) throw new Error(SIN_CUPO);
+      Object.assign(d.mesas.find((m) => m.id === id), patch);
+      demoMesasWrite(d); return;
+    }
+    const sb = await client();
+    const { error } = await sb.from('mesas').update(patch).eq('id', id);
+    if (error) throw new Error(error.code === '23514' ? SIN_CUPO : 'No se pudo guardar la mesa.');
+  },
+
+  async removeMesa(id) {
+    if (isDemo) {
+      const d = demoMesasRead();
+      demoMesasWrite({ mesas: d.mesas.filter((m) => m.id !== id), asientos: d.asientos.filter((a) => a.mesa_id !== id) });
+      return;
+    }
+    const sb = await client();
+    const { error } = await sb.from('mesas').delete().eq('id', id);
+    if (error) throw new Error('No se pudo quitar la mesa.');
+  },
+
+  // Deja a la familia con "lugares" en esa mesa; con 0 la quita.
+  async setAsiento(mesa_id, invitacion_id, lugares) {
+    const esta = (a) => a.mesa_id === mesa_id && a.invitacion_id === invitacion_id;
+    if (isDemo) {
+      const d = demoMesasRead();
+      const otros = d.asientos.filter((a) => !esta(a));
+      const mesa = d.mesas.find((m) => m.id === mesa_id);
+      if (lugares > 0 && ocupadosDemo({ asientos: otros }, mesa_id) + lugares > mesa.capacidad) throw new Error(SIN_CUPO);
+      d.asientos = lugares > 0 ? [...otros, { mesa_id, invitacion_id, lugares }] : otros;
+      demoMesasWrite(d); return;
+    }
+    const sb = await client();
+    const { error } = lugares > 0
+      ? await sb.from('asientos').upsert({ mesa_id, invitacion_id, lugares })
+      : await sb.from('asientos').delete().eq('mesa_id', mesa_id).eq('invitacion_id', invitacion_id);
+    if (error) throw new Error(error.code === '23514' ? SIN_CUPO : 'No se pudo guardar el lugar. Intenta de nuevo.');
   },
 
   // Llama a onChange(evento) cada vez que cambie algo (tiempo real).
@@ -236,7 +337,7 @@ export const admin = {
     if (isDemo) {
       const handler = () => onChange({ type: 'demo' });
       demoChannel?.addEventListener('message', handler);
-      window.addEventListener('storage', (e) => { if (e.key === DEMO_KEY) handler(); });
+      window.addEventListener('storage', (e) => { if (e.key === DEMO_KEY || e.key === DEMO_MESAS_KEY) handler(); });
       return () => demoChannel?.removeEventListener('message', handler);
     }
     const sb = await client();
@@ -244,7 +345,12 @@ export const admin = {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'invitaciones' }, (payload) =>
         onChange({ type: payload.eventType, nuevo: payload.new, anterior: payload.old }))
       .subscribe();
-    return () => sb.removeChannel(channel);
+    // Canal aparte: si las mesas aún no existen en Supabase, las confirmaciones siguen llegando
+    const canalMesas = sb.channel('mesas-cambios');
+    ['mesas', 'asientos'].forEach((table) =>
+      canalMesas.on('postgres_changes', { event: '*', schema: 'public', table }, () => onChange({ type: 'mesas' })));
+    canalMesas.subscribe();
+    return () => { sb.removeChannel(channel); sb.removeChannel(canalMesas); };
   },
 };
 
@@ -254,6 +360,18 @@ function cleanRow(v) {
   if ('boletos' in v) row.boletos = Math.max(1, Math.min(30, parseInt(v.boletos, 10) || 1));
   if ('telefono' in v) row.telefono = String(v.telefono || '').replace(/[^\d+]/g, '').slice(0, 16);
   if ('notas' in v) row.notas = String(v.notas || '').trim().slice(0, 500);
+  return row;
+}
+
+const SIN_CUPO = 'Esa mesa no tiene suficientes lugares.';
+const byNumero = (a, b) => a.numero - b.numero;
+const ocupadosDemo = (d, id) => d.asientos.reduce((n, a) => n + (a.mesa_id === id ? a.lugares : 0), 0);
+
+function cleanMesa(v) {
+  const row = {};
+  if ('numero' in v) row.numero = v.numero | 0;
+  if ('nombre' in v) row.nombre = String(v.nombre || '').trim().slice(0, 60) || null;
+  if ('capacidad' in v) row.capacidad = Math.max(1, Math.min(50, parseInt(v.capacidad, 10) || 1));
   return row;
 }
 

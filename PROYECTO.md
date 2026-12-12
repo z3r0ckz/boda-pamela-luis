@@ -49,6 +49,7 @@ Solo para los novios (requiere correo y contraseña):
 - **Importar lista** desde Excel o CSV (columnas `nombre`, `boletos`, `telefono`). Incluye plantilla descargable.
 - **Descargar Excel** con dos hojas: lista completa con enlaces y resumen.
 - **Tiempo real:** cuando una familia confirma, el panel se actualiza solo y muestra un aviso.
+- **Mesas** (pestaña aparte, los invitados no la ven): 27 mesas de 10, con filtros de vacías, con lugar y llenas. Permite sentar, mover o repartir familias, cambiar la capacidad, y agregar o quitar mesas. Cuentan los boletos confirmados; si la familia aún no responde, se apartan todos sus boletos.
 - **Mensajes para ustedes:** todos los mensajes que dejaron los invitados.
 
 ---
@@ -69,6 +70,7 @@ boda-pamela-luis/
 │   ├── app.js            Lógica de la invitación
 │   ├── admin.js          Lógica del panel
 │   ├── musica.js         Canción de fondo
+│   ├── mesas.js          Acomodo de mesas del panel
 │   ├── ilustraciones.js  Dibujos de línea (SVG) y animación de trazo
 │   └── icons.js          Íconos (Phosphor Icons)
 ├── assets/

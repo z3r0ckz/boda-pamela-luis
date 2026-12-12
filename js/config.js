@@ -102,6 +102,9 @@ export const CONFIG = {
   // si no quieres mostrar ni aplicar una fecha límite.
   fechaLimiteConfirmacion: '2027-03-15',
 
+  // Personas por mesa al agregar mesas nuevas desde el panel.
+  personasPorMesa: 10,
+
   // Mensaje que se arma al compartir por WhatsApp desde el panel.
   // {familia}, {boletos} y {enlace} se reemplazan automáticamente.
   mensajeWhatsApp:
