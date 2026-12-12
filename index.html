@@ -22,8 +22,19 @@
   <link rel="preload" href="assets/fonts/ms-madi-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/jost-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
   <script>document.documentElement.classList.add('js')</script>
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/styles.css">
+  <!-- Versión de los archivos: cámbiala en cada publicación (index.html y
+       admin.html) para que ningún navegador mezcle archivos viejos y nuevos. -->
+  <script type="importmap">
+  { "imports": {
+    "./js/config.js": "./js/config.js?v=20261212b",
+    "./js/data.js": "./js/data.js?v=20261212b",
+    "./js/icons.js": "./js/icons.js?v=20261212b",
+    "./js/ilustraciones.js": "./js/ilustraciones.js?v=20261212b",
+    "./js/musica.js": "./js/musica.js?v=20261212b"
+  } }
+  </script>
+  <link rel="stylesheet" href="css/base.css?v=20261212b">
+  <link rel="stylesheet" href="css/styles.css?v=20261212b">
 </head>
 <body>
   <a class="skip-link" href="#confirmar">Ir a confirmar asistencia</a>
@@ -127,6 +138,6 @@
     <p class="noscript">Para ver tu invitación completa y confirmar tu asistencia, activa JavaScript en tu navegador.</p>
   </noscript>
 
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/app.js?v=20261212b"></script>
 </body>
 </html>

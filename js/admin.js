@@ -183,6 +183,7 @@ function renderTabla() {
       <td class="cell-msg">${r.mensaje ? `<p title="${esc(r.mensaje)}">“${esc(r.mensaje)}”</p>` : ''}</td>
       <td class="cell-actions">
         <div class="row-actions">
+          <a class="icon-btn" href="${esc(invitationUrl(r.slug))}" target="_blank" rel="noopener" title="Abrir su invitación" aria-label="Abrir la invitación de ${esc(r.nombre)}">${icon('eye')}</a>
           <button class="icon-btn" type="button" data-accion="copiar" title="Copiar enlace" aria-label="Copiar enlace de ${esc(r.nombre)}">${icon('copy')}</button>
           <button class="icon-btn icon-btn--wa" type="button" data-accion="whatsapp" title="Enviar por WhatsApp" aria-label="Enviar por WhatsApp a ${esc(r.nombre)}">${icon('whatsapp-logo')}</button>
           <button class="icon-btn" type="button" data-accion="editar" title="Editar" aria-label="Editar ${esc(r.nombre)}">${icon('pencil-simple')}</button>

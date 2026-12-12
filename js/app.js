@@ -380,7 +380,10 @@ async function cargarInvitacion() {
 }
 
 // ---------------------------------------------------------------------
-renderStatic();
-iniciarCuenta();
+// La confirmación va primero y por separado: si algo decorativo falla,
+// la familia siempre puede responder.
 cargarInvitacion();
+for (const paso of [renderStatic, iniciarCuenta]) {
+  try { paso(); } catch (ex) { console.error('[Boda]', ex); }
+}
 if (isDemo) console.info('[Boda] Modo demo: las confirmaciones se guardan solo en este navegador. Configura Supabase en js/config.js.');

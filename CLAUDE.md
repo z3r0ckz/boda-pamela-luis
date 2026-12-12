@@ -9,6 +9,7 @@ Sitio estático (HTML, CSS y JS sin compilación) para GitHub Pages, con Supabas
 - La paleta verde, tipografías (Ms Madi para títulos, Jost para texto) y radios están en `css/base.css` como variables. Para texto usa `--tinta`, `--tinta-suave` y `--acento` (contraste AA); `--trazo` es solo para ilustraciones.
 - Las ilustraciones son SVG de línea en `js/ilustraciones.js` (mismo grosor, `stroke="currentColor"`, atributo `data-draw`). Se dibujan una vez al entrar en pantalla; el texto no se anima. Para agregar un dibujo nuevo, súmalo a `ARTE`. Respeta `prefers-reduced-motion`.
 - Cualquier cambio a la base de datos va en `supabase/schema.sql` y debe mantener RLS: los invitados solo usan las funciones `obtener_invitacion` y `responder_invitacion`.
+- Al publicar, cambia la versión `?v=` en `index.html` y `admin.html` (mapa de importación, CSS y JS). Si agregas un módulo en `js/`, súmalo al mapa.
 - Mantén el modo demo de `js/data.js` funcionando igual que Supabase.
 
 ## Skills de diseño instaladas (`.claude/skills`)
