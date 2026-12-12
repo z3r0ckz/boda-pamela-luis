@@ -141,7 +141,7 @@ En el panel, el botón **Restaurar datos de ejemplo** reinicia el demo.
 - Solo los correos en la tabla `admins` pueden ver, crear, editar o borrar invitaciones.
 - El panel tiene `noindex` para que no aparezca en buscadores.
 
-> Nota del plan gratuito de Supabase: los proyectos se pausan tras 7 días sin actividad. Si eso pasa, entra a supabase.com y presiona "Restore". Una vez que empiecen a llegar confirmaciones, la actividad lo mantiene despierto.
+> Nota del plan gratuito de Supabase: los proyectos se pausan tras 7 días sin actividad. Si eso pasa, entra a supabase.com y presiona "Restore". Para evitarlo, `.github/workflows/mantener-supabase.yml` consulta la base de datos cada 3 días. GitHub desactiva las tareas programadas tras 60 días sin cambios en el repositorio: si llega ese aviso, se reactiva en la pestaña Actions.
 
 ---
 

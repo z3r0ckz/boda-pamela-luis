@@ -1,0 +1,29 @@
+# Consulta la base de datos para que Supabase (plan gratuito) no pause el
+# proyecto por inactividad. Usa la misma clave pública que la invitación y
+# busca un enlace que no existe: no lee ni cambia datos de invitados.
+name: Mantener Supabase activo
+
+on:
+  schedule:
+    - cron: '17 15 */3 * *' # cada 3 días, deja margen si una ejecución falla
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  consulta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Consultar la base de datos
+        run: |
+          set -euo pipefail
+          config=$(curl -fsS --retry 5 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/js/config.js")
+          url=$(sed -n "s/^    url: '\(.*\)',.*/\1/p" <<< "$config")
+          clave=$(sed -n "s/^    anonKey: '\(.*\)',.*/\1/p" <<< "$config")
+          test -n "$url" && test -n "$clave"
+          respuesta=$(curl -fsS --retry 5 --retry-delay 20 --retry-all-errors \
+            -H "apikey: $clave" -H 'Content-Type: application/json' \
+            -d '{"p_slug":"mantener-activo"}' "$url/rest/v1/rpc/obtener_invitacion")
+          test "$respuesta" = '[]'
+          echo "Supabase respondió correctamente."
