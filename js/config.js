@@ -110,8 +110,15 @@ export const CONFIG = {
   personasPorMesa: 10,
 
   // Mensaje que se arma al compartir por WhatsApp desde el panel.
-  // {familia}, {boletos} y {enlace} se reemplazan automáticamente.
+  // {familia}, {boletos}, {fecha} (límite de esa familia) y {enlace} se
+  // reemplazan automáticamente. {enlace} debe ir siempre.
   mensajeWhatsApp:
-    '¡Hola, {familia}! Con mucha alegría queremos invitarte a nuestra boda el 17 de abril de 2027 en Texcoco. ' +
-    'Tu invitación es para {boletos}. Aquí puedes verla y confirmar tu asistencia: {enlace}\n\nPamela & Luis',
+    '¡Hola, {familia}!\n\n' +
+    '¡Llegó el gran día, nos casamos! ✨\n' +
+    'Nada nos hará más felices que celebrar el inicio de esta nueva etapa rodeados de las personas que más queremos, y tú eres parte fundamental de nuestra historia.\n\n' +
+    'Como hemos cuidado cada detalle pensando especialmente en nuestros invitados, este pase es personal e intransferible. ' +
+    'Te pedimos por favor que no olvides confirmar tu asistencia antes del {fecha} en los enlaces de la invitación para asegurar tu lugar.\n\n' +
+    'Tu invitación contiene {boletos}:\n{enlace}\n\n' +
+    '¡Será un honor tenerte ahí!\n\n' +
+    'Con todo nuestro cariño,\nPamela & Luis',
 };

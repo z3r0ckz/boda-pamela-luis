@@ -290,7 +290,9 @@ async function copiar(texto) {
 }
 
 function enlaceWhatsApp(r) {
-  const texto = CONFIG.mensajeWhatsApp
+  const limite = fechaTexto(limiteDe(r));
+  const texto = (limite ? CONFIG.mensajeWhatsApp : CONFIG.mensajeWhatsApp.replace(' antes del {fecha}', ''))
+    .replaceAll('{fecha}', limite)
     .replaceAll('{familia}', r.nombre)
     .replaceAll('{boletos}', boletosTxt(r.boletos, r.ninos))
     .replaceAll('{enlace}', invitationUrl(r.slug));
