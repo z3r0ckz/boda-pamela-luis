@@ -46,7 +46,12 @@ function renderStatic() {
   }).observe(marco);
 
   $('#guirnalda').innerHTML = guirnalda();
+  $('#guirnalda-programa').innerHTML = guirnalda();
   $('#ramita-eventos').innerHTML = ramita();
+  if (CONFIG.fechaLimiteConfirmacion && !fechaLimitePasada()) {
+    $('#fecha-limite').textContent = `Te pedimos confirmar a más tardar el ${fechaLimiteTexto()}.`;
+    $('#fecha-limite').hidden = false;
+  }
   $('#arte-sobre').innerHTML = ARTE.sobre();
   $('#arte-cierre').innerHTML = ARTE.corazon();
 
@@ -301,7 +306,6 @@ function renderFormulario(inv) {
 
       <button class="btn btn--primary" type="submit" id="enviar">${yaRespondio ? 'Guardar cambios' : 'Enviar confirmación'}</button>
       <p class="form-error" id="error" role="alert"></p>
-      ${CONFIG.fechaLimiteConfirmacion ? `<p class="field__help">Puedes confirmar hasta el ${fechaLimiteTexto()}.</p>` : ''}
     </form>`;
 
   const form = $('form', root());

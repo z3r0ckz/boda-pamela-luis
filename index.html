@@ -26,15 +26,15 @@
        admin.html) para que ningún navegador mezcle archivos viejos y nuevos. -->
   <script type="importmap">
   { "imports": {
-    "./js/config.js": "./js/config.js?v=20261212b",
-    "./js/data.js": "./js/data.js?v=20261212b",
-    "./js/icons.js": "./js/icons.js?v=20261212b",
-    "./js/ilustraciones.js": "./js/ilustraciones.js?v=20261212b",
-    "./js/musica.js": "./js/musica.js?v=20261212b"
+    "./js/config.js": "./js/config.js?v=20261212c",
+    "./js/data.js": "./js/data.js?v=20261212c",
+    "./js/icons.js": "./js/icons.js?v=20261212c",
+    "./js/ilustraciones.js": "./js/ilustraciones.js?v=20261212c",
+    "./js/musica.js": "./js/musica.js?v=20261212c"
   } }
   </script>
-  <link rel="stylesheet" href="css/base.css?v=20261212b">
-  <link rel="stylesheet" href="css/styles.css?v=20261212b">
+  <link rel="stylesheet" href="css/base.css?v=20261212c">
+  <link rel="stylesheet" href="css/styles.css?v=20261212c">
 </head>
 <body>
   <a class="skip-link" href="#confirmar">Ir a confirmar asistencia</a>
@@ -96,6 +96,8 @@
         <button class="btn btn--ghost events__cal" type="button" id="btn-calendario"></button>
       </section>
 
+      <div class="guirnalda" id="guirnalda-programa" aria-hidden="true"></div>
+
       <section class="day" id="itinerario" aria-labelledby="t-dia">
         <h2 id="t-dia" class="script-title">Programa del día</h2>
         <ol class="timeline" id="lista-itinerario"></ol>
@@ -118,6 +120,7 @@
       <section class="rsvp" id="confirmar" aria-labelledby="t-confirmar" tabindex="-1">
         <div class="rsvp__art" id="arte-sobre" aria-hidden="true"></div>
         <h2 id="t-confirmar" class="script-title">Confirma tu asistencia</h2>
+        <p class="rsvp__limite" id="fecha-limite" hidden></p>
         <div id="rsvp" aria-live="polite"></div>
       </section>
     </main>
@@ -138,6 +141,6 @@
     <p class="noscript">Para ver tu invitación completa y confirmar tu asistencia, activa JavaScript en tu navegador.</p>
   </noscript>
 
-  <script type="module" src="js/app.js?v=20261212b"></script>
+  <script type="module" src="js/app.js?v=20261212c"></script>
 </body>
 </html>
