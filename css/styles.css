@@ -87,8 +87,8 @@ section { padding: clamp(3.5rem, 2.75rem + 3vw, 5rem) 1.5rem; text-align: center
 
 .hero__headline { margin: .25rem 0 0; }
 
-.hero__when { margin: 0; display: grid; gap: .1rem; font-size: 1.15rem; }
-.hero__when time { font-weight: 400; }
+.hero__when { margin: 0; display: grid; gap: .1rem; font-size: 1.2rem; }
+.hero__when time { font-weight: 400; font-size: clamp(1.4rem, 1.2rem + 1vw, 1.65rem); line-height: 1.35; }
 .hero__when span { color: var(--tinta-suave); }
 
 .hero__quote {
@@ -262,6 +262,31 @@ section { padding: clamp(3.5rem, 2.75rem + 3vw, 5rem) 1.5rem; text-align: center
 .gifts__intro { max-width: 26rem; margin: 0 auto; color: var(--tinta-suave); text-wrap: pretty; }
 .gifts__link { margin-top: 1.5rem; }
 
+/* ---------- Padrinos ---------- */
+.padrinos { padding-top: 0; padding-bottom: 2.5rem; }
+.padrinos .sprig { margin: 0 auto 2.25rem; }
+.padrinos .script-title { margin-bottom: 1rem; }
+.padrinos__intro { max-width: 26rem; margin: 0 auto; color: var(--tinta-suave); text-wrap: pretty; }
+.padrinos__lista { list-style: none; margin: 2rem auto 0; padding: 0; display: grid; gap: 2rem; }
+.padrinos__lista li { display: grid; justify-items: center; }
+.padrinos__art { width: 84px; }
+.padrinos__lista h3 { margin: .3rem 0 .2rem; font-family: var(--f-script); font-weight: 400; font-size: 2rem; line-height: 1.15; color: var(--acento); }
+.padrinos__lista p { margin: 0; display: grid; font-size: 1.1rem; line-height: 1.4; text-wrap: balance; }
+
+/* ---------- Código de vestimenta ---------- */
+.attire { padding-top: 0; }
+.attire .sprig { margin: 0 auto 2.25rem; }
+.attire__art { width: 140px; margin: 0 auto .5rem; }
+.attire .script-title { margin-bottom: 1.25rem; }
+.attire__intro { max-width: 26rem; margin: 0 auto; color: var(--tinta-suave); text-wrap: pretty; }
+.paleta {
+  list-style: none; margin: 1.75rem auto 0; padding: 0; max-width: 19rem;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 1.1rem 0;
+}
+.paleta:empty { display: none; }
+.paleta li { width: 33.33%; display: grid; justify-items: center; gap: .4rem; font-size: 1rem; line-height: 1.3; color: var(--tinta-suave); }
+.paleta span { width: 3.75rem; height: 3.75rem; border-radius: 50%; }
+
 /* ---------- Confirmación ---------- */
 .rsvp { background: var(--niebla); padding-bottom: clamp(3.5rem, 3rem + 3vw, 4.5rem); }
 .rsvp:focus { outline: none; }
@@ -355,12 +380,16 @@ textarea::placeholder { color: #7A806F; }
 @keyframes brillo { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .skeleton span { animation: none; } }
 
+.contacto { margin-top: 2.5rem; display: grid; justify-items: center; gap: .7rem; }
+.contacto p { margin: 0; color: var(--tinta-suave); }
+
 /* ---------- Cierre ---------- */
 .closing { text-align: center; padding: clamp(3.5rem, 3rem + 3vw, 5rem) 1.5rem calc(5.5rem + env(safe-area-inset-bottom)); }
 .closing__art { width: 130px; margin: 0 auto 1.25rem; }
 .closing__quote { max-width: 24ch; margin: 0 auto 1.75rem; font-size: 1.2rem; line-height: 1.5; text-wrap: balance; }
 .closing__sign { margin: 0; display: grid; gap: .1rem; color: var(--tinta-suave); }
 .closing__names { font-family: var(--f-script); font-size: 2.6rem; line-height: 1.2; color: var(--acento); }
+.closing__img { display: block; width: 96px; height: auto; margin: 1.25rem auto 0; }
 
 .noscript { text-align: center; padding: 2rem; }
 

@@ -65,11 +65,34 @@ export const CONFIG = {
     { hora: '10:00 PM', actividad: 'Pista abierta', icono: 'disco' },
   ],
 
+  // Padrinos. Escribe los nombres entre comillas. Cada texto es un renglón:
+  // nombres: ['Nombre & Nombre']. Solo aparecen los que
+  // tengan nombres; si todos están vacíos, la sección no se muestra.
+  // icono: cirio, lazo, arras, anillos, corazon
+  padrinos: {
+    mostrar: true,
+    titulo: 'Nuestros padrinos',
+    mensaje: 'Gracias por guiarnos y acompañarnos en este paso tan importante.',
+    lista: [
+      { de: 'Velación y lazo', nombres: ['Margarita Yescas & Gerardo Candelas'], icono: 'cirio' },
+      { de: 'Anillos', nombres: ['Sara Álvarez & David Flores'], icono: 'anillos' },
+      { de: 'Arras', nombres: ['Glow & Richard'], icono: 'arras' },
+    ],
+  },
+
   // Foto de los novios, debajo del encabezado. Se recorta en cuadrado con
   // forma de arco. OJO: img_demo.png es una imagen de muestra.
   foto: {
     mostrar: true,
     archivo: 'assets/img_demo.png',
+    descripcion: 'Dos conejitos vestidos de novios',
+  },
+
+  // Imagen pequeña al final, debajo de los nombres. Usa una versión ligera
+  // (bby.webp); la original, bby.png, pesa 15 MB y no debe publicarse.
+  imagenCierre: {
+    mostrar: true,
+    archivo: 'assets/bby.webp',
     descripcion: 'Dos conejitos vestidos de novios',
   },
 
@@ -96,6 +119,34 @@ export const CONFIG = {
     titulo: 'Regalos',
     mensaje: 'Tu presencia es nuestro mejor regalo. Si además quieres traernos un presente, lo recibiremos con mucho cariño y agradecimiento.',
     amazon: { texto: 'Ver lista de Amazon', enlace: '' },
+  },
+
+  // Código de vestimenta. Cada color de la paleta es un círculo; puedes
+  // cambiar, quitar o agregar colores. Pon mostrar en false para ocultarlo.
+  vestimenta: {
+    mostrar: true,
+    titulo: 'Código de vestimenta',
+    mensaje: 'Queremos una boda llena de primavera. Acompáñanos con colores primaverales o tonos pastel claros, como los de esta paleta.',
+    paleta: [
+      { nombre: 'Durazno', color: '#F6C9AE' },
+      { nombre: 'Rosa', color: '#F0BEC5' },
+      { nombre: 'Mantequilla', color: '#F5E09B' },
+      { nombre: 'Salvia', color: '#BFD0A2' },
+      { nombre: 'Cielo', color: '#B5D3E2' },
+      { nombre: 'Lavanda', color: '#CFC1E3' },
+    ],
+  },
+
+  // Botón de WhatsApp para dudas, debajo de la confirmación. El número no se
+  // muestra en la página, pero este archivo es público: quien lo busque aquí
+  // puede verlo. Va con 52 (México) y los 10 dígitos. Vacío oculta el botón.
+  // {familia} se reemplaza por el nombre de la invitación.
+  contacto: {
+    whatsapp: '525583990483',
+    pregunta: '¿Tienes alguna duda?',
+    texto: 'Escríbenos por WhatsApp',
+    mensaje: '¡Hola! Recibí la invitación a nombre de {familia} y tengo una duda sobre la boda.',
+    mensajeSinNombre: '¡Hola! Tengo una duda sobre la boda.',
   },
 
   // Fecha límite para confirmar (formato 'AAAA-MM-DD'). Déjala en null

@@ -13,6 +13,7 @@ const get = (obj, path) => path.split('.').reduce((o, k) => (o ? o[k] : undefine
 
 const params = new URLSearchParams(location.search);
 const slug = (params.get('id') || '').trim().toLowerCase();
+let familia = ''; // nombre de la invitación, cuando ya cargó
 
 // ---------------------------------------------------------------------
 //  Contenido fijo desde config.js
@@ -105,6 +106,46 @@ function renderStatic() {
     enlace.href = amazon.enlace;
     enlace.textContent = amazon.texto;
     enlace.hidden = false;
+  }
+
+  const conNombre = (CONFIG.padrinos?.lista || []).filter((p) => p.nombres?.length);
+  if (CONFIG.padrinos?.mostrar && conNombre.length) {
+    $('#ramita-padrinos').innerHTML = ramita();
+    $('#lista-padrinos').innerHTML = conNombre.map((p) => `
+      <li>
+        <span class="padrinos__art">${(ARTE[p.icono] || ARTE.corazon)()}</span>
+        <h3>${esc(p.de)}</h3>
+        <p>${p.nombres.map((n) => `<span>${esc(n)}</span>`).join('')}</p>
+      </li>`).join('');
+    $('#padrinos').hidden = false;
+  }
+
+  const { imagenCierre } = CONFIG;
+  if (imagenCierre?.mostrar && imagenCierre.archivo) {
+    const img = $('#imagen-cierre');
+    img.src = imagenCierre.archivo;
+    img.alt = imagenCierre.descripcion || '';
+    img.hidden = false;
+  }
+
+  const { vestimenta } = CONFIG;
+  if (vestimenta?.mostrar) {
+    $('#ramita-vestimenta').innerHTML = ramita();
+    $('#arte-vestimenta').innerHTML = ARTE.vestimenta();
+    $('#paleta').innerHTML = (vestimenta.paleta || []).map((c) => `<li><span style="background:${esc(c.color)}"></span>${esc(c.nombre)}</li>`).join('');
+    $('#vestimenta').hidden = false;
+  }
+
+  // El enlace se arma al tocar el botón, para que el número no aparezca en la página
+  const { contacto } = CONFIG;
+  if (contacto?.whatsapp) {
+    const btn = $('#btn-contacto');
+    btn.innerHTML = `${icon('whatsapp-logo')}${esc(contacto.texto)}`;
+    btn.addEventListener('click', () => {
+      const mensaje = familia ? contacto.mensaje.replace('{familia}', () => familia) : contacto.mensajeSinNombre;
+      window.open(`https://wa.me/${contacto.whatsapp}?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener');
+    });
+    $('#contacto').hidden = false;
   }
 
   observarDibujos();
@@ -390,6 +431,7 @@ async function cargarInvitacion() {
     if (inv.fecha_limite) limite = inv.fecha_limite;
     pintarFechaLimite();
 
+    familia = inv.nombre;
     $('#destinatario-nombre').textContent = inv.nombre;
     $('#destinatario').hidden = false;
 

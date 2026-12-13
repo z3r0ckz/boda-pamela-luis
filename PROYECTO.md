@@ -24,17 +24,20 @@ Al abrirlo, el invitado ve:
 2. **Foto** con forma de arco (`config.js` → `foto`) y **botón de música** fijo abajo a la derecha, con volumen bajo y desde el minuto 1:35 (`config.js` → `musica`).
 3. **Cuenta regresiva** dentro de un marco ondulado con moños (2:00 PM, hora de Ciudad de México).
 4. **Dónde y cuándo:** ceremonia (dibujo de iglesia) y recepción (dibujo de copas) con botón "Cómo llegar" (Google Maps) y botón para **agregar al calendario** (.ics con recordatorio un día antes).
+   - **Padrinos:** un renglón por padrinazgo con su dibujo y nombres (`config.js` → `padrinos`). No aparece mientras no haya nombres.
 5. **Programa del día:** línea de tiempo con un dibujo por actividad y corazones que aparecen al llegar a cada hora.
 6. **Perrito:** se asoma con una copa de vino al llegar a él (`config.js` → `perrito`).
 7. **Regalos:** un mensaje de agradecimiento y, cuando haya enlace, el botón de la lista de Amazon.
-8. **Confirma tu asistencia:**
+8. **Código de vestimenta:** colores primaverales o pastel claros, con una paleta de círculos de color (`config.js` → `vestimenta`).
+9. **Confirma tu asistencia:**
    - "Esta invitación contiene **X boletos**" y, si la familia tiene boletos de niño, "2 de adulto y 1 de niño".
    - ¿Nos acompañarán? **Sí / No**.
    - Si responde que sí, elige cuántos de sus X boletos va a usar (con botones grandes de + y −, pensados para personas mayores). Con boletos de niño, elige por separado cuántos adultos y cuántos niños irán.
    - Mensaje opcional para los novios.
    - Al confirmar caen hojitas y corazones verdes, y se ofrece agregar el evento al calendario.
    - Puede **cambiar su respuesta** después usando el mismo enlace.
-9. **Cierre** con la frase final y la firma.
+   - Debajo, un botón de WhatsApp para dudas (`config.js` → `contacto`). El número no se muestra en la página, pero sí está en `config.js`, que es público.
+10. **Cierre** con la frase final, la firma y una imagen pequeña (`config.js` → `imagenCierre`).
 
 Si alguien abre el sitio sin enlace personal, ve toda la invitación pero, en lugar del formulario, un aviso para usar el enlace que recibió.
 
