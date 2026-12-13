@@ -42,7 +42,7 @@ export const CONFIG = {
     titulo: 'Con la bendición de nuestros padres',
     lista: [
       { de: 'Papás de la novia', nombres: ['María Isabel Candelas Yescas', 'Alberto Pérez Valencia'] },
-      { de: 'Papás del novio', nombres: ['Guadalupe Susana Flores Guzmán', 'Rogelio Martínez Acevedo'] },
+      { de: 'Papás del novio', nombres: ['Guadalupe Susana Flores Guzmán', 'Rogelio Flores Acevedo'] },
     ],
   },
 
