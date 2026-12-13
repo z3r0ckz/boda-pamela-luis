@@ -273,6 +273,13 @@ section { padding: clamp(3.5rem, 2.75rem + 3vw, 5rem) 1.5rem; text-align: center
 .padrinos__lista h3 { margin: .3rem 0 .2rem; font-family: var(--f-script); font-weight: 400; font-size: 2rem; line-height: 1.15; color: var(--acento); }
 .padrinos__lista p { margin: 0; display: grid; font-size: 1.1rem; line-height: 1.4; text-wrap: balance; }
 
+/* ---------- Papás de los novios ---------- */
+.padres { padding-top: 0; padding-bottom: 3rem; }
+.padres .script-title { margin-bottom: 1.5rem; text-wrap: balance; }
+.padres__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; }
+.padres__lista h3 { margin: 0 0 .25rem; font-family: inherit; font-weight: 400; font-size: 1rem; line-height: 1.4; color: var(--tinta-suave); }
+.padres__lista p { margin: 0; display: grid; font-size: 1.2rem; line-height: 1.5; }
+
 /* ---------- Código de vestimenta ---------- */
 .attire { padding-top: 0; }
 .attire .sprig { margin: 0 auto 2.25rem; }

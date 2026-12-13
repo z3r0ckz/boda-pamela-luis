@@ -22,6 +22,7 @@ Al abrirlo, el invitado ve:
 
 1. **Encabezado:** su nombre ("Con cariño para Familia Hernández Ruiz"), un dibujo de los novios escondidos detrás de un gran corazón que sostienen con las manos (se traza solo al cargar), con sus nombres escribiéndose a mano dentro del corazón, "¡Nos casamos!", la fecha y la frase de apertura.
 2. **Foto** con forma de arco (`config.js` → `foto`) y **botón de música** fijo abajo a la derecha, con volumen bajo y desde el minuto 1:35 (`config.js` → `musica`).
+   - **Papás de los novios:** debajo de la foto, los nombres de los papás de cada uno (`config.js` → `padres`).
 3. **Cuenta regresiva** dentro de un marco ondulado con moños (2:00 PM, hora de Ciudad de México).
 4. **Dónde y cuándo:** ceremonia (dibujo de iglesia) y recepción (dibujo de copas) con botón "Cómo llegar" (Google Maps) y botón para **agregar al calendario** (.ics con recordatorio un día antes).
    - **Padrinos:** un renglón por padrinazgo con su dibujo y nombres (`config.js` → `padrinos`). No aparece mientras no haya nombres.

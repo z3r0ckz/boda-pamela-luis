@@ -108,6 +108,16 @@ function renderStatic() {
     enlace.hidden = false;
   }
 
+  const padres = (CONFIG.padres?.lista || []).filter((p) => p.nombres?.length);
+  if (CONFIG.padres?.mostrar && padres.length) {
+    $('#lista-padres').innerHTML = padres.map((p) => `
+      <li>
+        <h3>${esc(p.de)}</h3>
+        <p>${p.nombres.map((n) => `<span>${esc(n)}</span>`).join('')}</p>
+      </li>`).join('');
+    $('#padres').hidden = false;
+  }
+
   const conNombre = (CONFIG.padrinos?.lista || []).filter((p) => p.nombres?.length);
   if (CONFIG.padrinos?.mostrar && conNombre.length) {
     $('#ramita-padrinos').innerHTML = ramita();

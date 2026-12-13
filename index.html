@@ -26,15 +26,15 @@
        admin.html) para que ningún navegador mezcle archivos viejos y nuevos. -->
   <script type="importmap">
   { "imports": {
-    "./js/config.js": "./js/config.js?v=20261212j",
-    "./js/data.js": "./js/data.js?v=20261212j",
-    "./js/icons.js": "./js/icons.js?v=20261212j",
-    "./js/ilustraciones.js": "./js/ilustraciones.js?v=20261212j",
-    "./js/musica.js": "./js/musica.js?v=20261212j"
+    "./js/config.js": "./js/config.js?v=20261212k",
+    "./js/data.js": "./js/data.js?v=20261212k",
+    "./js/icons.js": "./js/icons.js?v=20261212k",
+    "./js/ilustraciones.js": "./js/ilustraciones.js?v=20261212k",
+    "./js/musica.js": "./js/musica.js?v=20261212k"
   } }
   </script>
-  <link rel="stylesheet" href="css/base.css?v=20261212j">
-  <link rel="stylesheet" href="css/styles.css?v=20261212j">
+  <link rel="stylesheet" href="css/base.css?v=20261212k">
+  <link rel="stylesheet" href="css/styles.css?v=20261212k">
 </head>
 <body>
   <a class="skip-link" href="#confirmar">Ir a confirmar asistencia</a>
@@ -71,6 +71,11 @@
       <div class="foto" id="foto" hidden>
         <div class="foto__marco"><img alt="" width="692" height="692" decoding="async"></div>
       </div>
+
+      <section class="padres" id="padres" aria-labelledby="t-padres" hidden>
+        <h2 id="t-padres" class="script-title" data-bind="padres.titulo">Con la bendición de nuestros padres</h2>
+        <ul class="padres__lista" id="lista-padres"></ul>
+      </section>
 
       <section class="countdown" aria-labelledby="t-faltan" data-reveal>
         <div class="countdown__frame">
@@ -161,6 +166,6 @@
     <p class="noscript">Para ver tu invitación completa y confirmar tu asistencia, activa JavaScript en tu navegador.</p>
   </noscript>
 
-  <script type="module" src="js/app.js?v=20261212j"></script>
+  <script type="module" src="js/app.js?v=20261212k"></script>
 </body>
 </html>

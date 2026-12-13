@@ -35,6 +35,17 @@ export const CONFIG = {
     firma: 'Con todo nuestro cariño',
   },
 
+  // Papás de los novios, debajo de la foto. Cada texto es un renglón.
+  // Solo aparecen los que tengan nombres.
+  padres: {
+    mostrar: true,
+    titulo: 'Con la bendición de nuestros padres',
+    lista: [
+      { de: 'Papás de la novia', nombres: ['María Isabel Candelas Yescas', 'Alberto Pérez Valencia'] },
+      { de: 'Papás del novio', nombres: ['Guadalupe Susana Flores Guzmán', 'Rogelio Martínez Acevedo'] },
+    ],
+  },
+
   ceremonia: {
     titulo: 'Ceremonia religiosa',
     hora: '2:00 PM',
