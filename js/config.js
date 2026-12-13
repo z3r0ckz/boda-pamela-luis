@@ -77,7 +77,7 @@ export const CONFIG = {
   ],
 
   // Padrinos. Escribe los nombres entre comillas. Cada texto es un renglón:
-  // nombres: ['Nombre & Nombre']. Solo aparecen los que
+  // nombres: ['Nombre', 'Nombre']. Solo aparecen los que
   // tengan nombres; si todos están vacíos, la sección no se muestra.
   // icono: cirio, lazo, arras, anillos, corazon
   padrinos: {
@@ -85,9 +85,9 @@ export const CONFIG = {
     titulo: 'Nuestros padrinos',
     mensaje: 'Gracias por guiarnos y acompañarnos en este paso tan importante.',
     lista: [
-      { de: 'Velación y lazo', nombres: ['Margarita Yescas & Gerardo Candelas'], icono: 'cirio' },
-      { de: 'Anillos', nombres: ['Sara Álvarez & David Flores'], icono: 'anillos' },
-      { de: 'Arras', nombres: ['Glow & Richard'], icono: 'arras' },
+      { de: 'Velación y lazo', nombres: ['Margarita Yescas Botello', 'Gerardo Candelas López'], icono: 'cirio' },
+      { de: 'Anillos', nombres: ['José David Flores Guzmán', 'Sara Emilia Álvarez Méndez'], icono: 'anillos' },
+      { de: 'Arras', nombres: ['Gloria Palma González', 'Ricardo Alberto Pérez Candelas'], icono: 'arras' },
     ],
   },
 
