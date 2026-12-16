@@ -86,7 +86,7 @@ export const CONFIG = {
     mensaje: 'Gracias por guiarnos y acompañarnos en este paso tan importante.',
     lista: [
       { de: 'Velación y lazo', nombres: ['Margarita Yescas Botello', 'Gerardo Candelas López'], icono: 'cirio' },
-      { de: 'Anillos', nombres: ['José David Flores Guzmán', 'Sara Emilia Álvarez Méndez'], icono: 'anillos' },
+      { de: 'Anillos', nombres: ['Sara Emilia Álvarez Méndez', 'José David Flores Guzmán'], icono: 'anillos' },
       { de: 'Arras', nombres: ['Gloria Palma González', 'Ricardo Alberto Pérez Candelas'], icono: 'arras' },
     ],
   },
