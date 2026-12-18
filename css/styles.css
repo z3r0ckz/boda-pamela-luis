@@ -46,7 +46,8 @@ section { padding: clamp(3.5rem, 2.75rem + 3vw, 5rem) 1.5rem; text-align: center
 }
 @media (min-width: 760px) { .hero { min-height: min(100svh, 940px); } }
 
-.hero__to { margin: 0; display: grid; gap: .1rem; color: var(--tinta-suave); font-size: 1.05rem; }
+/* Se acerca al corazón con "top" para no mover nada más del encabezado */
+.hero__to { position: relative; top: 1.5rem; margin: 0; display: grid; gap: .1rem; color: var(--tinta-suave); font-size: 1.05rem; }
 /* El nombre de la familia lleva la misma letra y tamaño que "¡Nos casamos!" */
 .hero__to strong, .rsvp__family, .hero__headline {
   font-family: var(--f-script); font-weight: 400;
